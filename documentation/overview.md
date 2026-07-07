@@ -50,10 +50,10 @@ The following section lists the communication speeds that can be achieved on dif
 
 [Using the USB](sdsio.md#layer-sdsio_usb) or [Network](sdsio.md#layer-sdsio_network) interface on different target hardware:
 
-| Interface                                     | USB                    | Network                |
+| Interface                                     | USB                    | Ethernet               |
 |-----------------------------------------------|------------------------|------------------------|
 | Alif Semiconductor DevKit-E8      (@ 400 MHz) | 20 MB/s (55% idle)     | 8 MB/s (66% idle)      |
-| STMicroelectronics STM32N6570-DK  (@ 600 MHz) | 13 MB/s (55% idle)     |                        |
+| STMicroelectronics STM32N6570-DK  (@ 600 MHz) | 13 MB/s (55% idle)     | 24 MB/s (28% idle)     |
 | STMicroelectronics B-U585I-IOT02A (@ 160 MHz) | 1.1 MB/s (86% idle)    |                        |
 
 [Using the RTT](sdsio.md#layer-sdsio_rtt) interface on the STM32F769I-EVAL board (with maximum SWD clock 12 MHz that is imposed by hardware) with different debug adapters:
