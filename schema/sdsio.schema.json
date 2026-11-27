@@ -134,10 +134,19 @@
                 "type": "string",
                 "description": "Name of the data stream (required)"
               },
-              "view": {
+              "display": {
                 "type": "string",
-                "description": "Format of the data stream for the viewer",
-                "enum": ["signal", "wav", "image", "heatmap", "csv", "csv2"]
+                "description": "Viewer display override; omitted means the stream is shown",
+                "enum": ["hide"]
+              },
+              "hide-values": {
+                "type": "array",
+                "description": "Value names excluded from graphical display; omitted or empty means all values are shown",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
               }
             },
             "additionalProperties": false

@@ -142,12 +142,37 @@ sdsio:
 
 ### `streams:`
 
-The `streams:` node provides additional information about the SDS data streams to the [SDS extension for VS Code](https://marketplace.visualstudio.com/items?itemName=Arm.cmsis-sds). It provides the context between the data streams and the display format.
+The `streams:` node provides additional information about the SDS data streams
+to the [SDS extension for VS Code](https://marketplace.visualstudio.com/items?itemName=Arm.cmsis-sds).
+The stream viewer type is derived from the corresponding `*.sds.yml` metadata.
+Viewer configuration stores only streams or values that the user hides; streams
+and values are displayed by default.
 
 `streams:`                                                  |              | Content
 :-----------------------------------------------------------|:-------------|:------------------------------------
 `- name:`                                                   | **Required** | Name of the data stream.
-&nbsp;&nbsp;&nbsp; `view:`                                  |   Optional   | Format of the data stream for the viewer (signal, wav, image, heatmap, csv, csv2)
+&nbsp;&nbsp;&nbsp; `display:`                               |   Optional   | `hide` excludes the stream from the SDS viewer.
+&nbsp;&nbsp;&nbsp; `hide-values:`                           |   Optional   | List of value names excluded from graphical display.
+
+An omitted `display:` node means that the stream is shown. Initially, `hide` is
+the only explicit `display:` value. An omitted or empty `hide-values:` list
+means that all values are selected for graphical display. `hide-values:` applies
+only to value-list streams.
+
+**Example:**
+
+```yml
+sdsio:
+  streams:
+    - name: Camera
+      display: hide
+
+    - name: ModelOut
+      hide-values: [confidence, class_id]
+```
+
+Transient editor state, such as the visible time range, time cursor, pane width,
+and scroll position, is not stored in `*.sdsio.yml`.
 
 ### `play:`
 

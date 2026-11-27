@@ -1,0 +1,126 @@
+{
+  "$comment": "For documentation refer to https://arm-software.github.io/SDS-Framework/main/theory.html#sds-data-tag-files",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SDS Data Tags",
+  "description": "Labels assigned to data blocks in one or more SDS data streams",
+  "type": "object",
+  "version": "3.1.0",
+  "properties": {
+    "sds-tag": {
+      "title": "sds-tag:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#data-tag-format",
+      "type": "object",
+      "properties": {
+        "description": {
+          "title": "description:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#data-tag-format",
+          "type": "string",
+          "description": "Additional descriptive text (optional)"
+        },
+        "tags": {
+          "title": "tags:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#data-tag-format",
+          "type": "array",
+          "description": "Data tag entries; an empty list is valid",
+          "items": {
+            "$ref": "#/$defs/tag"
+          }
+        }
+      },
+      "required": ["tags"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["sds-tag"],
+  "additionalProperties": false,
+  "$defs": {
+    "scalarValue": {
+      "type": ["string", "number", "boolean"]
+    },
+    "tagValue": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/scalarValue"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "number"
+          }
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "boolean"
+          }
+        }
+      ]
+    },
+    "timeslot": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "tag": {
+      "title": "tags:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#data-tag-format",
+      "type": "object",
+      "properties": {
+        "value": {
+          "title": "value:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#data-tag-format",
+          "$ref": "#/$defs/tagValue"
+        },
+        "class": {
+          "title": "class:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#data-tag-format",
+          "type": "string",
+          "minLength": 1,
+          "description": "Global class name associated with the tag value (optional)"
+        },
+        "timeslot": {
+          "title": "timeslot:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#data-tag-format",
+          "$ref": "#/$defs/timeslot"
+        },
+        "end-timeslot": {
+          "title": "end-timeslot:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#data-tag-format",
+          "$ref": "#/$defs/timeslot"
+        }
+      },
+      "required": ["value", "timeslot"],
+      "allOf": [
+        {
+          "if": {
+            "required": ["class"]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "minItems": 1,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "additionalProperties": false
+    }
+  }
+}

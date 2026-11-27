@@ -40,6 +40,24 @@
                     "description" : "Tick frequency in Hz of the timeslot value (optional); default: 1000 Hz",
                     "default" : 1000
                 },
+                "classes" : {
+                    "title" : "classes:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#class-definitions",
+                    "type" : "array",
+                    "description" : "Named mappings from stored integer indices to class labels",
+                    "minItems" : 1,
+                    "items" : {
+                        "$ref" : "#/$defs/classDefinition"
+                    }
+                },
+                "header" : {
+                    "title" : "header:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#data-block-header",
+                    "type" : "array",
+                    "description" : "Fixed-size values stored once at the beginning of each value-list data block",
+                    "minItems" : 1,
+                    "items" : {
+                        "$ref" : "#/$defs/valueContent"
+                    }
+                },
                 "content" : {
                     "title" : "content:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#sds-metadata-format",
                     "type" : "array",
@@ -60,11 +78,52 @@
                     }
                 }
             },
-            "required" : [ "name", "content" ]
+            "required" : [ "name", "content" ],
+            "allOf" : [
+                {
+                    "if" : {
+                        "required" : [ "header" ]
+                    },
+                    "then" : {
+                        "properties" : {
+                            "content" : {
+                                "items" : {
+                                    "$ref" : "#/$defs/valueContent"
+                                }
+                            }
+                        }
+                    }
+                }
+            ],
+            "additionalProperties" : false
         }
     },
     "required" : [ "sds" ],
     "$defs" : {
+        "classDefinition" : {
+            "title" : "class:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#class-definitions",
+            "type" : "object",
+            "properties" : {
+                "class" : {
+                    "type" : "string",
+                    "minLength" : 1,
+                    "description" : "Global class name"
+                },
+                "values" : {
+                    "type" : "object",
+                    "description" : "Mapping of integer indices to string labels",
+                    "minProperties" : 1,
+                    "patternProperties" : {
+                        "^-?(0|[1-9][0-9]*)$" : {
+                            "type" : "string"
+                        }
+                    },
+                    "additionalProperties" : false
+                }
+            },
+            "required" : [ "class", "values" ],
+            "additionalProperties" : false
+        },
         "valueContent" : {
             "title" : "value:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#value-list-data-stream",
             "type" : "object",
@@ -77,7 +136,14 @@
                 "type" : {
                     "title" : "type:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#value-list-data-stream",
                     "type" : "string",
-                    "description" : "Data type of the value"
+                    "description" : "Data type of the value",
+                    "enum" : [ "int8_t", "uint8_t", "int16_t", "uint16_t", "int32_t", "uint32_t", "float", "double" ]
+                },
+                "class" : {
+                    "title" : "class:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#class-definitions",
+                    "type" : "string",
+                    "minLength" : 1,
+                    "description" : "Global class name for an integer value (optional)"
                 },
                 "dim-x" : {
                     "title" : "dim-x:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#value-list-data-stream",
@@ -112,6 +178,20 @@
                 }
             },
             "required" : [ "value", "type" ],
+            "allOf" : [
+                {
+                    "if" : {
+                        "required" : [ "class" ]
+                    },
+                    "then" : {
+                        "properties" : {
+                            "type" : {
+                                "enum" : [ "int8_t", "uint8_t", "int16_t", "uint16_t", "int32_t", "uint32_t" ]
+                            }
+                        }
+                    }
+                }
+            ],
             "additionalProperties" : false
         },
         "audioContent" : {

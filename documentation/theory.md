@@ -118,6 +118,36 @@ The same timeslot connects different SDS file data blocks. It is useful to
 use the same timeslot for the recording of data blocks in different data streams for one iteration of a DSP or ML algorithm.
 In most cases the granularity of an RTOS tick (typically 1ms) is a good choice for a timeslot resolution.
 
+### Classes
+
+An integer value may represent an index into a set of class labels, for example
+the result of an image classifier or keyword-spotting model. SDS metadata can
+define a named class that maps the stored integer indices to human-readable
+labels. Class names are global within an SDS project so that stream metadata and
+data tags can refer to the same class.
+
+The stored SDS data contains the integer index and is not changed by the class
+definition. A viewer may show both representations, for example `2 (car)`.
+Class mappings may contain negative or sparse indices. If an index is not in the
+mapping, the stored value remains valid and a viewer displays `?` in place of a
+label.
+
+Every definition with the same class name in an SDS project must contain the
+same index-to-label mapping. This permits values from different streams and
+labels from `*.sds-tag.yml` files to be aligned by their global class name.
+
+For example, the following class maps three stored object indices to their
+labels:
+
+```yml
+classes:
+  - class: object
+    values:
+      0: person
+      1: bicycle
+      2: car
+```
+
 ## SDS Metadata Format
 
 The content of each data stream may be described in an SDS metadata file in [YAML format](https://en.wikipedia.org/wiki/YAML) that is created by the user. Data conversion utilities and data viewers use this metadata to interpret the binary stream content. For example, a data stream named `sensorX` (stored in files `sensorX.0.sds`, `sensorX.1.sds`, ...) can be described with a corresponding metadata file `sensorX.sds.yml` as shown below.
@@ -126,14 +156,16 @@ The content of each data stream may be described in an SDS metadata file in [YAM
 
 The following section defines the YAML format of this metadata file. The file [`schema/sds.schema.json`](https://github.com/ARM-software/SDS-Framework/blob/main/schema/sds.schema.json) is a schema description of the SDS metadata format.
 
-`sds:`                                | Start of the SDS format description
-:-------------------------------------|---------------------------------------------------
-&nbsp;&nbsp;&nbsp; `name:`            | Name of the Synchronous Data Stream (required)
-&nbsp;&nbsp;&nbsp; `description:`     | Additional descriptive text (optional)
-&nbsp;&nbsp;&nbsp; `block-frequency:` | Frequency in Hz (interval) of data blocks within a data stream (optional, see note)
-&nbsp;&nbsp;&nbsp; `sample-frequency:`| Frequency in Hz (sample rate) of samples within a data block (optional, see note)
-&nbsp;&nbsp;&nbsp; `tick-frequency:`  | Tick frequency in Hz of the timeslot value (optional); default: 1000 Hz
-&nbsp;&nbsp;&nbsp; `content:`         | List of values captured (required, see below)
+`sds:`                                |          | Description
+:-------------------------------------|:--------:|:-------------------------------
+&nbsp;&nbsp;&nbsp; `name:`            | Required | Name of the Synchronous Data Stream
+&nbsp;&nbsp;&nbsp; `description:`     | Optional | Additional descriptive text
+&nbsp;&nbsp;&nbsp; `block-frequency:` | Optional | Frequency in Hz (interval) of data blocks within a data stream (see note)
+&nbsp;&nbsp;&nbsp; `sample-frequency:`| Optional | Frequency in Hz (sample rate) of samples within a data block (see note)
+&nbsp;&nbsp;&nbsp; `tick-frequency:`  | Optional | Tick frequency in Hz of the timeslot value; default: 1000 Hz
+&nbsp;&nbsp;&nbsp; `classes:`         | Optional | Non-empty list of named [class definitions](#class-definitions)
+&nbsp;&nbsp;&nbsp; `header:`          | Optional | Non-empty list of values stored once at the beginning of each value-list data block
+&nbsp;&nbsp;&nbsp; `content:`         | Required | List of stream-content entries (see below)
 
 !!! Note
     - `block-frequency:` is optional as it can be derived from the timeslot value in combination with `tick-frequency:`.
@@ -144,21 +176,104 @@ The picture below shows how `sample-frequency:` and `block-frequency:` are appli
 
 ![Data Block Size and Sample Frequency](./images/SDS-Metainfo2.png "Data Block Size and Sample Frequency")
 
-The `content:` list describes the binary layout of one data block. Depending on the stream type, it uses these nodes:
+The optional [`header:`](#data-block-header) list describes values stored once at the beginning of a value-list data block. The `content:` list describes the binary layout following this optional header. Depending on the stream type, `content:` uses these nodes:
 
-- [`value:`](#value-list-data-stream) list entries to describe discrete values, such as sensor channels or algorithm outputs. A data block can contain multiple samples, so the `block size` is a multiple of the sample size. A `block size` of 0 indicates that no sample is available in that timeslot.
+- [`value:`](#value-list-data-stream) list entries to describe discrete values, such as sensor channels or algorithm outputs. A data block can contain multiple samples, so the content size after any header is a multiple of the sample size. Without a `header:`, a `block size` of 0 indicates that no sample is available in that timeslot.
 - [`audio:`](#audio-data-stream) entry to describe audio channel parameters.
 - [`image:`](#image-data-stream) entry to describe a camera stream with frame layout parameters.
+
+### Supported data types
+
+The `type:` node used by `header:` and value-list `content:` entries supports the following C data types. All multi-byte values use little-endian byte order.
+
+Type       | Size    | Description
+:----------|:-------:|:-------------------------------
+`int8_t`   | 1 byte  | Signed 8-bit integer
+`uint8_t`  | 1 byte  | Unsigned 8-bit integer
+`int16_t`  | 2 bytes | Signed 16-bit integer
+`uint16_t` | 2 bytes | Unsigned 16-bit integer
+`int32_t`  | 4 bytes | Signed 32-bit integer
+`uint32_t` | 4 bytes | Unsigned 32-bit integer
+`float`    | 4 bytes | IEEE 754 single-precision floating-point value
+`double`   | 8 bytes | IEEE 754 double-precision floating-point value
+
+Other C data types, implementation-defined types such as `int`, and bit-field notation such as `uint32_t:1` are not supported. Boolean values must be stored using one of the supported integer types with an application-defined representation.
+
+### Class definitions
+
+The optional `classes:` list defines mappings from stored integer indices to
+human-readable labels:
+
+`classes:`                            |          | Description
+:-------------------------------------|:--------:|:-------------------------------
+`- class:`                            | Required | Global [class name](#classes)
+&nbsp;&nbsp;&nbsp; `values:`          | Required | Non-empty mapping of integer indices to string labels
+
+Each index in `values:` must be unique within the class. Labels need not be
+unique because several stored indices may have the same meaning. Negative and
+sparse indices are permitted.
+
+The optional `class:` property on a `header:` or value-list `content:` entry
+references one of these class definitions. It is valid only with an integer
+[data type](#supported-data-types). The raw integer remains the stored value;
+the class supplies its display label.
+
+```yml
+sds:
+  name: ModelOut
+  classes:
+    - class: keyword
+      values:
+        -1: UNKNOWN
+        0: a
+        1: b
+        26: zero
+  content:
+    - value: predicted_class
+      type: int32_t
+      class: keyword
+    - value: confidence
+      type: float
+```
+
+### Data block header
+
+The optional `header:` list describes a fixed-size user data header at the beginning of every value-list data block. This header is part of the data block and is distinct from the standard 8-byte SDS record header that contains the timeslot and block size.
+
+The `header:` node can be applied only when `content:` contains `value:` entries. It cannot be combined with `audio:` or `image:` content.
+
+Each value in `header:` occurs exactly once per data block and uses the same value properties as a [`content:` value](#value-list-data-stream):
+
+`header:`                            |          | Description
+:------------------------------------|:--------:|:-------------------------------
+`- value:`                           | Required | Name of the header value
+&nbsp;&nbsp;&nbsp; `type:`           | Required | [Data type](#supported-data-types) of the header value
+&nbsp;&nbsp;&nbsp; `class:`          | Optional | Global [class name](#classes) for an integer value
+&nbsp;&nbsp;&nbsp; `dim-x:`          | Optional | Array size x; default: 1
+&nbsp;&nbsp;&nbsp; `dim-y:`          | Optional | Array size y; default: 1
+&nbsp;&nbsp;&nbsp; `offset:`         | Optional | Offset of the header value; default: 0
+&nbsp;&nbsp;&nbsp; `scale:`          | Optional | Scale factor of the header value; default: 1.0
+&nbsp;&nbsp;&nbsp; `unit:`           | Optional | Physical unit of the header value
+
+The binary layout of a data block is:
+
+```txt
+[fixed-size header values][content data]
+```
+
+The block size stored in the SDS record includes both parts. When `header:` is omitted, the data block starts directly with the content data, preserving compatibility with existing SDS metadata and data files.
 
 ### Data blocks, records, and values
 
 An SDS stream contains data blocks. One data block represents one application operation, typically one DSP processing step or ML inference. A data block contains zero or more records, and each record contains the values listed under `content:` in the specified order. For temporal data, these records are also called samples.
 
-For a `value:` list, the data block repeats the described record layout. The number of records is calculated as:
+For a `value:` list, the data block repeats the described content record layout after the optional header. The number of content records is calculated as:
 
 ```txt
-record count = block size / record size
+content record count = (block size - header size) / content record size
 ```
+
+When `header:` is omitted, its size is zero. The remaining content size must be an exact multiple of the content record size. A data block with a header and zero content records has a block size equal to the header size.
 
 The meaning of multiple records depends on the stream:
 
@@ -173,15 +288,16 @@ Typically describes the sample layout of a sensor data stream or the output of M
 
 With `dim-x:` and `dim-y:` arrays can be composed. The equivalent representation in C is "*type name[dim-y][dim-x]*".
 
-`content:`                           | Value list in the order stored in the data block
-:------------------------------------|---------------------------------------------------
-`- value:`                           | Name of the value (required)
-&nbsp;&nbsp;&nbsp; `type:`           | Data type of the value (required)
-&nbsp;&nbsp;&nbsp; `dim-x:`          | Array size x (optional); default: 1
-&nbsp;&nbsp;&nbsp; `dim-y:`          | Array size y (optional); default: 1
-&nbsp;&nbsp;&nbsp; `offset:`         | Offset of the value (optional); default: 0
-&nbsp;&nbsp;&nbsp; `scale:`          | Scale factor of the value (optional); default: 1.0
-&nbsp;&nbsp;&nbsp; `unit:`           | Physical unit of the value (optional)
+`content:`                           |          | Description
+:------------------------------------|:--------:|:-------------------------------
+`- value:`                           | Required | Name of the value
+&nbsp;&nbsp;&nbsp; `type:`           | Required | [Data type](#supported-data-types) of the value
+&nbsp;&nbsp;&nbsp; `class:`          | Optional | Global [class name](#classes) for an integer value
+&nbsp;&nbsp;&nbsp; `dim-x:`          | Optional | Array size x; default: 1
+&nbsp;&nbsp;&nbsp; `dim-y:`          | Optional | Array size y; default: 1
+&nbsp;&nbsp;&nbsp; `offset:`         | Optional | Offset of the value; default: 0
+&nbsp;&nbsp;&nbsp; `scale:`          | Optional | Scale factor of the value; default: 1.0
+&nbsp;&nbsp;&nbsp; `unit:`           | Optional | Physical unit of the value
 
 The following examples show metadata files for several value-list data streams.
 
@@ -212,7 +328,7 @@ sds:                   # describes a synchronous data stream
     - value: raw
       type: uint16_t   # raw data, no scale or unit given
     - value: flag
-      type: uint32_t:1 # a single bit stored in a 32-bit int
+      type: uint32_t   # application-defined flag bits
 ```
 
 #### Example: Time-of-Flight data
@@ -252,15 +368,25 @@ One record contains the three values `x`, `y`, and `z` and has a size of 12 byte
 
 #### Example: Object-detection output
 
-The following `Object.sds.yml` metadata describes a variable-size collection of objects produced by one inference:
+The following `Object.sds.yml` metadata describes a variable-size collection of objects produced by one inference. The header stores the number of detected objects once, followed by one content record for each object:
 
 ```yml
 sds:
   name: detections
   description: 0 - n objects detected in one inference
+  classes:
+    - class: object
+      values:
+        0: person
+        1: bicycle
+        2: car
+  header:
+    - value: count
+      type: uint32_t
   content:
     - value: class_id
       type: uint32_t
+      class: object
     - value: confidence
       type: float
     - value: x
@@ -273,7 +399,7 @@ sds:
       type: uint32_t
 ```
 
-One detection record has a size of 24 bytes. For example, a block size of 240 bytes contains 10 object detections. The number of detections may vary between blocks and is calculated by dividing the block size by 24. `sample-frequency:` is omitted because all detections are results of the same inference and share the block timeslot.
+The header has a size of 4 bytes and one detection record has a size of 24 bytes. For example, a block size of 244 bytes contains the 4-byte header and 10 object detections. The number of detections may vary between blocks and is calculated as `(block size - 4) / 24`. The header `count` value is expected to match this calculated record count. `sample-frequency:` is omitted because all detections are results of the same inference and share the block timeslot.
 
 !!! Note
     - A variable-size segmentation mask cannot be described as a fixed-size detection record. It may be stored in a separate image or mask stream and correlated with the detection stream using the same timeslot.
@@ -282,12 +408,12 @@ One detection record has a size of 24 bytes. For example, a block size of 240 by
 
 Describes audio data format, typically used for a microphone data stream.
 
-`content:`                                               | Audio metadata for `content:` node
-:--------------------------------------------------------|:---------------------------------------------------
-`- audio:`                                               | Audio format specification
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; `bit-depth:`        | Bits per audio sample (required)
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; `channels:`         | Number of interleaved audio channels (required)
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; `format:`           | Audio format used (optional); default: `pcm`; currently only `pcm` is supported
+`content:`                             |          | Description
+:--------------------------------------|:--------:|:-------------------------------
+`- audio:`                             | Required | Audio format specification
+&nbsp;&nbsp;&nbsp; `bit-depth:`        | Required | Bits per audio sample
+&nbsp;&nbsp;&nbsp; `channels:`         | Required | Number of interleaved audio channels
+&nbsp;&nbsp;&nbsp; `format:`           | Optional | Audio format used; default: `pcm`; currently only `pcm` is supported
 
 **Example:**
 
@@ -307,18 +433,18 @@ sds:
 
 Describes the image data format, typically used for a camera data stream.
 
-`content:`                                             | Image metadata for `content:` node
-:------------------------------------------------------|:---------------------------------------------------
-`- image:`                                             | Image (camera data) format specification
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; `pixel_format:`   | Pixel format identifier (required)
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; `width:`          | Number of pixels per row (required, integer >= 1)
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; `height:`         | Number of rows (required, integer >= 1)
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; `stride_bytes:`   | Bytes per row for single-plane formats (optional, see note)
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; `planes:`         | Per-plane stride for multi-plane formats (optional, 2..3 entries, see note)
+`content:`                           |          | Description
+:------------------------------------|:--------:|:-------------------------------
+`- image:`                           | Required | Image (camera data) format specification
+&nbsp;&nbsp;&nbsp; `pixel_format:`   | Required | Pixel format identifier
+&nbsp;&nbsp;&nbsp; `width:`          | Required | Number of pixels per row (integer >= 1)
+&nbsp;&nbsp;&nbsp; `height:`         | Required | Number of rows (integer >= 1)
+&nbsp;&nbsp;&nbsp; `stride_bytes:`   | Optional | Bytes per row for single-plane formats (see note)
+&nbsp;&nbsp;&nbsp; `planes:`         | Optional | Per-plane stride for multi-plane formats (2..3 entries, see note)
 
-`planes:`                            | Per-plane metadata entry
-:------------------------------------|---------------------------------------------------
-`- stride_bytes:`                    | Bytes per row for this plane (required, integer >= 1)
+`planes:`                             |          | Per-plane metadata list
+:-------------------------------------|:--------:|:-------------------------------
+`- stride_bytes:`                     | Required | Bytes per row for this plane (integer >= 1)
 
 !!! Note
     - For `image:`, exactly one of `stride_bytes:` or `planes:` must be provided.
@@ -360,6 +486,106 @@ sds:
         height: 720
         stride_bytes: 3840   # 3 bytes per pixel
 ```
+
+## SDS Data Tag Files
+
+An SDS data tag file assigns labels to data blocks in one or more SDS data streams. Tags can describe ground truth, classifications, activities, data quality, or other annotations. Applications include keyword spotting, activity recognition, and image classification.
+
+Data tag files use YAML and the following filename format:
+
+```txt
+[<stream-name>.]<label>.sds-tag.yml
+```
+
+The optional `<stream-name>` determines the scope of the tags:
+
+- `<stream-name>.<label>.sds-tag.yml` contains tags derived from and applied to the specified stream.
+- `<label>.sds-tag.yml` contains sensor-fusion tags applied to multiple streams with the same `<label>`.
+
+The filename determines the stream and recording scope; these values are not repeated in the YAML content. A data tag file applies to matching recorded `<stream-name>.<label>.sds` files and playback-generated `<stream-name>.<label>.p.sds` files. Streams sharing a sensor-fusion tag file must use the same timeslot domain and `tick-frequency`.
+
+### Data Tag Format
+
+The `sds-tag:` root node contains an optional description and a required list
+of tags. The list may initially be empty, for example when a viewer creates a
+new data tag file:
+
+`sds-tag:`                              |          | Description
+:---------------------------------------|:--------:|:-------------------------------
+&nbsp;&nbsp;&nbsp; `description:`       | Optional | Additional descriptive text
+&nbsp;&nbsp;&nbsp; `tags:`              | Required | List of zero or more data tag entries
+
+An empty data tag file has the following content:
+
+```yml
+sds-tag:
+  tags: []
+```
+
+Each entry in the `tags:` list describes one tag:
+
+`tags:`                                 |          | Description
+:---------------------------------------|:--------:|:-------------------------------
+`- value:`                              | Required | One tag value or a non-empty list of tag values
+&nbsp;&nbsp;&nbsp; `class:`             | Optional | Global [class name](#classes) associated with the tag value
+&nbsp;&nbsp;&nbsp; `timeslot:`          | Required | Timeslot at which the tag value is reached
+&nbsp;&nbsp;&nbsp; `end-timeslot:`      | Optional | First timeslot at which the tag value no longer applies
+
+The required `timeslot:` value specifies when the tag value is reached and is the start of the tag. The optional `end-timeslot:` value specifies the end of an interval:
+
+- Without `end-timeslot:`, the tag marks the data block at `timeslot:`.
+- With `end-timeslot:`, the tag applies to the interval `timeslot <= t < end-timeslot`.
+
+Tags do not continue implicitly. A tag that covers more than one timeslot must specify `end-timeslot:`, which must be greater than `timeslot:`.
+
+The optional `class:` node associates the tag with a globally named class. Each
+tag value must match a label in that class. When `class:` is omitted, the tag
+value is free-form and is not connected to a class definition. A class used by
+a data tag must be defined in the SDS metadata of at least one applicable
+stream. If several applicable streams define it, their mappings must be
+identical.
+
+The `value:` node accepts a string, number, boolean, or a non-empty list of these scalar values. A list assigns multiple values in one tag entry to the same timeslot or interval. List order is insignificant and duplicate values are not allowed. Multiple tag entries may overlap, including entries with the same `class`.
+
+### Data Tag Examples
+
+The following `Camera.0.sds-tag.yml` assigns object annotations derived from
+and applied to the `Camera.0.sds` and `Camera.0.p.sds` streams. It uses the
+`object` class defined in the object-detection metadata example above:
+
+```yml
+sds-tag:
+  description: Object-detection ground truth
+  tags:
+    - value: person
+      class: object
+      timeslot: 1234
+    - value: [bicycle, car]
+      class: object
+      timeslot: 2000
+      end-timeslot: 3000
+```
+
+The following `0.sds-tag.yml` assigns activity and quality labels across all streams with label `0`:
+
+```yml
+sds-tag:
+  description: Sensor-fusion activity labels
+  tags:
+    - value: [walking, waving]
+      class: activity
+      timeslot: 4000
+      end-timeslot: 5000
+    - value: uncertain
+      class: quality
+      timeslot: 4200
+      end-timeslot: 4300
+```
+
+Viewer visibility settings are stored in the project `*.sdsio.yml` file and are
+described by the [`streams:`](utilities.md#streams) node. Interactive viewer
+changes do not modify `*.sds.yml` metadata files because those files describe
+only the binary data structure.
 
 ## Code Example
 
