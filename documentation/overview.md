@@ -38,6 +38,24 @@ With this information, other tools can utilize the content of the SDS data files
 On target hardware or in a FVP simulation environment, the [**SDSIO Interface**](sdsio.md#layer-sdsio_fvp) streams the SDS data files back to the algorithm under test. With this interface, the algorithm receives
 the same data stream as captured on physical hardware. The setup can therefore be used for validation, performance optimization, and can run in CI environments for test automation.
 
+## Data Analysis and Labeling
+
+An application can capture several related [data streams](theory.md#sds-data-files)
+during the same execution period. For example, it may capture camera images,
+sensor signals, and the corresponding algorithm results. SDS preserves their
+timing relationship so that the data produced at the same stage of execution
+can be inspected together.
+
+The [VS Code CMSIS SDS extension](https://marketplace.visualstudio.com/items?itemName=Arm.cmsis-sds)
+presents these streams on a shared timeline. This makes it possible to compare
+algorithm input and output, inspect structured results such as detected
+objects, and analyze synchronized sensor data.
+
+[Labels and annotations](yaml.md#sds-data-tag-files) can be added without
+modifying the recorded data. They may describe an individual stream or the
+combined information from several streams. [Class definitions](theory.md#classes)
+translate numeric ML results into readable labels.
+
 ## SDS Recording Performance
 
 The following section lists the communication speeds that can be achieved on different targets with various interfaces.

@@ -1,5 +1,5 @@
 {
-  "$comment": "For documentation refer to https://arm-software.github.io/SDS-Framework/main/theory.html#sds-data-tag-files",
+  "$comment": "For documentation refer to https://arm-software.github.io/SDS-Framework/main/yaml.html#sds-data-tag-files",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "SDS Data Tags",
   "description": "Labels assigned to data blocks in one or more SDS data streams",
@@ -7,16 +7,16 @@
   "version": "3.1.0",
   "properties": {
     "sds-tag": {
-      "title": "sds-tag:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#data-tag-format",
+      "title": "sds-tag:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#data-tag-format",
       "type": "object",
       "properties": {
         "description": {
-          "title": "description:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#data-tag-format",
+          "title": "description:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#data-tag-format",
           "type": "string",
           "description": "Additional descriptive text (optional)"
         },
         "tags": {
-          "title": "tags:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#data-tag-format",
+          "title": "tags:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#data-tag-format",
           "type": "array",
           "description": "Data tag entries; an empty list is valid",
           "items": {
@@ -71,25 +71,25 @@
       "maximum": 4294967295
     },
     "tag": {
-      "title": "tags:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#data-tag-format",
+      "title": "tags:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#data-tag-format",
       "type": "object",
       "properties": {
         "value": {
-          "title": "value:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#data-tag-format",
+          "title": "value:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#data-tag-format",
           "$ref": "#/$defs/tagValue"
         },
         "class": {
-          "title": "class:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#data-tag-format",
+          "title": "class:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#data-tag-format",
           "type": "string",
           "minLength": 1,
           "description": "Global class name associated with the tag value (optional)"
         },
         "timeslot": {
-          "title": "timeslot:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#data-tag-format",
+          "title": "timeslot:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#data-tag-format",
           "$ref": "#/$defs/timeslot"
         },
         "end-timeslot": {
-          "title": "end-timeslot:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#data-tag-format",
+          "title": "end-timeslot:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#data-tag-format",
           "$ref": "#/$defs/timeslot"
         }
       },
