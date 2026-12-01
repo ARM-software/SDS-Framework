@@ -459,13 +459,13 @@ int32_t sdsGetSize (
 
 **Returns:**
 
-number of bytes in next available data block, or a negative value on error or SDS\_EOS (see [**Function Return Codes**](group__SDS__Return__Codes.md))
+number of bytes in next available data block (0 for a valid zero-length data block), or a negative value on error or SDS\_EOS (see [**Function Return Codes**](group__SDS__Return__Codes.md))
 
 
 **Description:** 
 
 
-The function verifies that the entire header and the complete data block specified by the header are both present in the SDS circular buffer. It returns the size, in bytes, of the next available data block in the stream. If either the header is incomplete or the corresponding data block is not yet fully available, the function returns [**SDS\_NO\_DATA**](group__SDS__Return__Codes.md#define-sds_no_data). If the end of the stream has been reached and no further data is available, the function returns [**SDS\_EOS**](group__SDS__Return__Codes.md#define-sds_eos). 
+The function verifies that the entire header and the complete data block specified by the header are both present in the SDS circular buffer. It returns the size, in bytes, of the next available data block in the stream without consuming that block. A return value of 0 is the valid size of a zero-length data block; it does not mean that no data is available. If either the header is incomplete or the corresponding data block is not yet fully available, the function returns [**SDS\_NO\_DATA**](group__SDS__Return__Codes.md#define-sds_no_data). If the end of the stream has been reached and no further data is available, the function returns [**SDS\_EOS**](group__SDS__Return__Codes.md#define-sds_eos). 
 
 
         
@@ -606,7 +606,7 @@ int32_t sdsRead (
 
 **Returns:**
 
-number of bytes successfully read, or a negative value on error or SDS\_EOS (see [**Function Return Codes**](group__SDS__Return__Codes.md))
+number of bytes successfully read (0 for a valid zero-length data block), or a negative value on error or SDS\_EOS (see [**Function Return Codes**](group__SDS__Return__Codes.md))
 
 
 **Description:** 
@@ -627,7 +627,30 @@ The function verifies that the user-provided buffer `buf`, with size `buf_size`,
 If the end of the stream has been reached and no further data is available, the function returns [**SDS\_EOS**](group__SDS__Return__Codes.md#define-sds_eos).
 
 
-On success, the function reads the data block from the circular buffer, stores it in the user-provided buffer, and returns the size of the data block in bytes. The associated timeslot is returned via the output parameter `timeslot`.
+On success, the function reads the data block from the circular buffer, stores it in the user-provided buffer, and returns the size of the data block in bytes. The associated timeslot is returned via the output parameter `timeslot`. A return value of 0 indicates that a valid zero-length block was consumed and `timeslot` was updated; it does not indicate that no block was available. [**SDS\_NO\_DATA**](group__SDS__Return__Codes.md#define-sds_no_data), [**SDS\_EOS**](group__SDS__Return__Codes.md#define-sds_eos), and all other errors use negative return codes.
+
+
+The following example writes and reads a zero-length data block:
+
+
+
+```
+int32_t status;
+uint32_t timeslot;
+
+status = sdsWrite(write_id, 1234U, NULL, 0U);
+if (status < 0) {
+  /* Handle write error. */
+}
+
+status = sdsRead(read_id, &timeslot, NULL, 0U);
+if (status == 0) {
+  /* Empty block read successfully; timeslot identifies the block. */
+} else if (status < 0) {
+  /* Handle SDS_NO_DATA, SDS_EOS, or another error. */
+}
+```
+
 
 
 Thread safety is ensured by allowing only a single thread to read from a given stream at a time. However, multiple threads can concurrently read from different streams, enabling parallel operations across multiple streams. 
@@ -697,7 +720,7 @@ int32_t sdsWrite (
 
 **Returns:**
 
-number of bytes successfully written or a negative value on error (see [**Function Return Codes**](group__SDS__Return__Codes.md))
+number of bytes successfully written (0 for a valid zero-length data block) or a negative value on error (see [**Function Return Codes**](group__SDS__Return__Codes.md))
 
 
 **Description:** 
@@ -712,7 +735,7 @@ The `sdsThread` worker thread asynchronously writes the data to the SDS file via
 Before attempting to write, the function verifies that the entire header and the complete data block, provided via the buffer pointer `buf` and its size `buf_size`, can fit within the available space in the internal SDS circular buffer. A zero-length data block may be written by setting `buf_size` to 0; in this case `buf` may be NULL. If insufficient space is available, the operation is aborted and the function returns [**SDS\_NO\_SPACE**](group__SDS__Return__Codes.md#define-sds_no_space).
 
 
-On success, the function writes the header and data block to the SDS circular buffer and returns the number of data bytes written, excluding the header.
+On success, the function writes the header and data block to the SDS circular buffer and returns the number of data bytes written, excluding the header. A return value of 0 therefore indicates that a valid zero-length data block, including its timeslot and record header, was successfully queued. Errors always use a negative return code.
 
 
 Thread safety is ensured by allowing only a single thread to write to a given stream at a time. However, multiple threads can concurrently write to different streams, enabling parallel operations across multiple streams. 

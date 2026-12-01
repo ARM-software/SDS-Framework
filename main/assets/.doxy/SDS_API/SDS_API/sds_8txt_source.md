@@ -26,6 +26,19 @@
 
 
 
+}
+
+status = sdsRead(read_id, &timeslot, NULL, 0U);
+if (status == 0) {
+  /* Empty block read successfully; timeslot identifies the block. */
+} else if (status < 0) {
+  /* Handle SDS_NO_DATA, SDS_EOS, or another error. */
+}
+\endcode
+
+Thread safety is ensured by allowing only a single thread to read from a given stream at a time.
+However, multiple threads can concurrently read from different streams, enabling parallel operations across multiple streams.
+*/
 
 
 

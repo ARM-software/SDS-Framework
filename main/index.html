@@ -60,7 +60,11 @@
                 </li>
               </ul>
               <ul>
-                <li class="toctree-l1"><a class="reference internal" href="template.html">SDS Template Application</a>
+                <li class="toctree-l1"><a class="reference internal" href="theory.html">Theory of Operation</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="yaml.html">SDS YAML Files</a>
                 </li>
               </ul>
               <ul>
@@ -68,11 +72,11 @@
                 </li>
               </ul>
               <ul>
-                <li class="toctree-l1"><a class="reference internal" href="utilities.html">Utilities</a>
+                <li class="toctree-l1"><a class="reference internal" href="template.html">SDS Template Application</a>
                 </li>
               </ul>
               <ul>
-                <li class="toctree-l1"><a class="reference internal" href="theory.html">Theory of Operation</a>
+                <li class="toctree-l1"><a class="reference internal" href="utilities.html">Utilities</a>
                 </li>
               </ul>
               <ul>
@@ -106,14 +110,15 @@
                 <h1 id="sds-framework">SDS-Framework</h1>
 <p>This documentation explains the usage of the SDS-Framework for developing DSP, ML, or Edge AI algorithms.</p>
 <h2 id="target-audience">Target Audience</h2>
-<p>This user's guide assumes basic knowledge about Cortex-M software development. It is written for embedded software developers that work with C/C++ compiler toolchains and utilize microcontroller devices with Cortex-M processors and Ethos-U NPUs.</p>
+<p>This user's guide assumes basic knowledge about Cortex-M software development. It is written for embedded software developers that work with C/C++ compiler toolchains and utilize microcontroller devices with Cortex-M processors and optional Ethos-U NPUs.</p>
 <h2 id="manual-chapters">Manual Chapters</h2>
 <ul>
 <li><a href="overview.html"><strong>Overview</strong></a> explains the features of the SDS-Framework and outlines the possibilities.</li>
-<li><a href="template.html"><strong>SDS Template Application</strong></a> explains the usage of the SDS-Framework for algorithm testing.</li>
-<li><a href="sdsio.html"><strong>SDSIO Interface</strong></a> describes the various I/O interfaces (USB, Socket, RTT, Serial) for connecting to the target.</li>
-<li><a href="utilities.html"><strong>Utilities</strong></a> explains Python based utilities that operate with SDS data files for converting, viewing, recording, and playback.</li>
 <li><a href="theory.html"><strong>Theory of Operation</strong></a> explains data stream recording and playback.</li>
+<li><a href="yaml.html"><strong>SDS YAML Files</strong></a> describes SDS metadata, data tags, and SDSIO configuration files.</li>
+<li><a href="sdsio.html"><strong>SDSIO Interface</strong></a> describes the various I/O interfaces (USB, Socket, RTT, Serial) for connecting to the target.</li>
+<li><a href="template.html"><strong>SDS Template Application</strong></a> explains the usage of the SDS-Framework for algorithm testing.</li>
+<li><a href="utilities.html"><strong>Utilities</strong></a> explains Python based utilities that operate with SDS data files for converting, viewing, recording, and playback.</li>
 <li><a href="SDS_API/modules.html"><strong>API Modules</strong></a> describes the C interface of the SDS functions that may be used in the target system.</li>
 </ul>
 <h2 id="revision-history">Revision History</h2>
@@ -126,12 +131,16 @@
 </thead>
 <tbody>
 <tr>
+<td style="text-align: left;">3.2.0</td>
+<td style="text-align: left;">Adds <a href="yaml.html#sds-data-tag-files">data tags</a>, <a href="yaml.html#class-definitions">class mappings</a>, and <a href="yaml.html#data-block-header">structured variable-length records</a>. All <a href="yaml.html">SDS YAML files</a> consolidated in a dedicated chapter.</td>
+</tr>
+<tr>
 <td style="text-align: left;">3.1.0</td>
-<td style="text-align: left;">The <a href="theory.html#sds-metadata-format">SDS metadata format</a> uses clearer field names, such as <code>sample-frequency:</code>, and adds the <a href="theory.html#audio-data-stream"><code>audio:</code> data stream</a>.</td>
+<td style="text-align: left;">The <a href="yaml.html#sds-metadata-format">SDS metadata format</a> uses clearer field names, such as <code>sample-frequency:</code>, and adds the <a href="yaml.html#audio-data-stream"><code>audio:</code> data stream</a>.</td>
 </tr>
 <tr>
 <td style="text-align: left;">3.0.0</td>
-<td style="text-align: left;"><a href="https://github.com/ARM-software/SDS-Framework/releases/v3.0.0">Major rework of the SDS-Framework and SDSIO-Server</a>. A single firmware image enables record/play control and user status exchange (using sdsFlags variable). The Monitor interface connects the SDSIO-Server with the <a href="https://marketplace.visualstudio.com/items?itemName=arm.cmsis-sds">SDS extension for VS Code</a>, which provides an intuitive user interface.</td>
+<td style="text-align: left;"><a href="https://github.com/ARM-software/SDS-Framework/releases/v3.0.0">Major rework of the SDS-Framework and SDSIO-Server</a>. A single firmware image enables record/play control and user status exchange (using sdsFlags variable). The Monitor interface connects the SDSIO-Server with the <a href="https://marketplace.visualstudio.com/items?itemName=arm.cmsis-sds">VS Code CMSIS SDS extension</a>, which provides an intuitive user interface.</td>
 </tr>
 <tr>
 <td style="text-align: left;">2.1.0</td>
@@ -203,5 +212,5 @@
 
 <!--
 MkDocs version : 1.6.1
-Build Date UTC : 2026-12-01 10:16:08.770462+00:00
+Build Date UTC : 2026-12-01 16:15:02.746731+00:00
 -->

@@ -52,13 +52,19 @@
     <ul class="current">
     <li class="toctree-l2"><a class="reference internal" href="#data-capturing-and-playback">Data Capturing and Playback</a>
     </li>
+    <li class="toctree-l2"><a class="reference internal" href="#data-analysis-and-labeling">Data Analysis and Labeling</a>
+    </li>
     <li class="toctree-l2"><a class="reference internal" href="#sds-recording-performance">SDS Recording Performance</a>
     </li>
     </ul>
                 </li>
               </ul>
               <ul>
-                <li class="toctree-l1"><a class="reference internal" href="template.html">SDS Template Application</a>
+                <li class="toctree-l1"><a class="reference internal" href="theory.html">Theory of Operation</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="yaml.html">SDS YAML Files</a>
                 </li>
               </ul>
               <ul>
@@ -66,11 +72,11 @@
                 </li>
               </ul>
               <ul>
-                <li class="toctree-l1"><a class="reference internal" href="utilities.html">Utilities</a>
+                <li class="toctree-l1"><a class="reference internal" href="template.html">SDS Template Application</a>
                 </li>
               </ul>
               <ul>
-                <li class="toctree-l1"><a class="reference internal" href="theory.html">Theory of Operation</a>
+                <li class="toctree-l1"><a class="reference internal" href="utilities.html">Utilities</a>
                 </li>
               </ul>
               <ul>
@@ -131,6 +137,20 @@ With this information, other tools can utilize the content of the SDS data files
 <p><img alt="Analysis of SDS data files" src="images/Analyse.png" /></p>
 <p>On target hardware or in a FVP simulation environment, the <a href="sdsio.html#layer-sdsio_fvp"><strong>SDSIO Interface</strong></a> streams the SDS data files back to the algorithm under test. With this interface, the algorithm receives
 the same data stream as captured on physical hardware. The setup can therefore be used for validation, performance optimization, and can run in CI environments for test automation.</p>
+<h2 id="data-analysis-and-labeling">Data Analysis and Labeling</h2>
+<p>An application can capture several related <a href="theory.html#sds-data-files">data streams</a>
+during the same execution period. For example, it may capture camera images,
+sensor signals, and the corresponding algorithm results. SDS preserves their
+timing relationship so that the data produced at the same stage of execution
+can be inspected together.</p>
+<p>The <a href="https://marketplace.visualstudio.com/items?itemName=Arm.cmsis-sds">VS Code CMSIS SDS extension</a>
+presents these streams on a shared timeline. This makes it possible to compare
+algorithm input and output, inspect structured results such as detected
+objects, and analyze synchronized sensor data.</p>
+<p><a href="yaml.html#sds-data-tag-files">Labels and annotations</a> can be added without
+modifying the recorded data. They may describe an individual stream or the
+combined information from several streams. <a href="theory.html#classes">Class definitions</a>
+translate numeric ML results into readable labels.</p>
 <h2 id="sds-recording-performance">SDS Recording Performance</h2>
 <p>The following section lists the communication speeds that can be achieved on different targets with various interfaces.</p>
 <div class="admonition note">
@@ -181,7 +201,7 @@ the same data stream as captured on physical hardware. The setup can therefore b
           </div><footer>
     <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
         <a href="index.html" class="btn btn-neutral float-left" title="Home"><span class="icon icon-circle-arrow-left"></span> Previous</a>
-        <a href="template.html" class="btn btn-neutral float-right" title="SDS Template Application">Next <span class="icon icon-circle-arrow-right"></span></a>
+        <a href="theory.html" class="btn btn-neutral float-right" title="Theory of Operation">Next <span class="icon icon-circle-arrow-right"></span></a>
     </div>
 
   <hr/>
@@ -211,7 +231,7 @@ the same data stream as captured on physical hardware. The setup can therefore b
       <span><a href="index.html" style="color: #fcfcfc">&laquo; Previous</a></span>
     
     
-      <span><a href="template.html" style="color: #fcfcfc">Next &raquo;</a></span>
+      <span><a href="theory.html" style="color: #fcfcfc">Next &raquo;</a></span>
     
   </span>
 </div>

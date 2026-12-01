@@ -52,7 +52,11 @@
                 </li>
               </ul>
               <ul>
-                <li class="toctree-l1"><a class="reference internal" href="template.html">SDS Template Application</a>
+                <li class="toctree-l1"><a class="reference internal" href="theory.html">Theory of Operation</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="yaml.html">SDS YAML Files</a>
                 </li>
               </ul>
               <ul class="current">
@@ -98,11 +102,11 @@
                 </li>
               </ul>
               <ul>
-                <li class="toctree-l1"><a class="reference internal" href="utilities.html">Utilities</a>
+                <li class="toctree-l1"><a class="reference internal" href="template.html">SDS Template Application</a>
                 </li>
               </ul>
               <ul>
-                <li class="toctree-l1"><a class="reference internal" href="theory.html">Theory of Operation</a>
+                <li class="toctree-l1"><a class="reference internal" href="utilities.html">Utilities</a>
                 </li>
               </ul>
               <ul>
@@ -155,7 +159,7 @@
 <p>The <a href="https://github.com/ARM-software/SDS-Framework/tree/main/layer/sdsio/usb"><code>layer/sdsio/usb/sdsio_usb.clayer.yml</code></a> is configured for recording and playback via the USB interface. It uses the <a href="https://www.keil.arm.com/packs/mdk-middleware-keil">MDK-Middleware</a> USB Device component and connects to a host computer through a USB interface.</p>
 <p><img alt="SDS-Firmware with USB interface" src="images/USB-interface.png" /></p>
 <h3 id="using-usb-interface">Using USB Interface</h3>
-<p>To access <a href="theory.html#sds-data-files">SDS data files</a>, configure the <code>*.sdsio.yml</code> file with the <a href="utilities.html#usb"><code>interface - usb:</code></a> node and start the <a href="utilities.html#sdsio-server">SDSIO-Server</a> on the host computer with:</p>
+<p>To access <a href="theory.html#sds-data-files">SDS data files</a>, configure the <code>*.sdsio.yml</code> file with the <a href="yaml.html#usb"><code>interface - usb:</code></a> node and start the <a href="utilities.html#sdsio-server">SDSIO-Server</a> on the host computer with:</p>
 <pre><code class="language-bash">&gt;python sdsio-server.py -c myproject.sdsio.yml
 SDSIO-Server 3.x.y
 Press 'Ctrl+C' or 'X' to exit
@@ -181,7 +185,7 @@ SDSIO-Client USB device connected
 </ul>
 </div>
 <h3 id="using-network-interface">Using Network Interface</h3>
-<p>To access <a href="theory.html#sds-data-files">SDS data files</a>, configure the <code>*.sdsio.yml</code> file with the <a href="utilities.html#socket"><code>interface - socket:</code></a> node for Network interface, and start the <a href="utilities.html#sdsio-server">SDSIO-Server</a> on the host computer with:</p>
+<p>To access <a href="theory.html#sds-data-files">SDS data files</a>, configure the <code>*.sdsio.yml</code> file with the <a href="yaml.html#socket"><code>interface - socket:</code></a> node for Network interface, and start the <a href="utilities.html#sdsio-server">SDSIO-Server</a> on the host computer with:</p>
 <pre><code class="language-bash">&gt;python sdsio-server.py -c myproject.sdsio.yml
 SDSIO-Server 3.x.y
 Press 'Ctrl+C' or 'X' to exit
@@ -201,9 +205,13 @@ SDSIO-Server listening on 192.0.2.10:5050...
 <p>The SDSIO layer communicates with the host computer via an RTT socket exposed by the
 debug probe software. The <a href="https://arm-software.github.io/SDS-Framework/main/utilities.html#sdsio-server">SDSIO-Server</a>
 runs on the host and connects to the debug probe socket using
-<a href="https://arm-software.github.io/SDS-Framework/main/utilities.html#socket-mode-command-line">socket connect mode</a>.</p>
+<a href="https://arm-software.github.io/SDS-Framework/main/utilities.html#socket-mode-command-line">socket connect mode</a>.
+RTT has no board-layer API requirements and is therefore flexible across
+targets, but it requires an active connection through a debug probe and
+debugger software that support RTT, such as SEGGER J-Link or pyOCD with a
+compatible probe.</p>
 <h4 id="connect-with-segger-j-link">Connect with SEGGER J-Link</h4>
-<p>Configure <code>interface:</code> in the <a href="utilities.html#sdsio-control-file-sdsioyml"><code>*.sdsio.yml</code> control file</a> as shown below:</p>
+<p>Configure <code>interface:</code> in the <a href="yaml.html#sdsio-configuration-file-sdsioyml">SDSIO configuration file</a> as shown below:</p>
 <pre><code class="language-yml">sdsio:
   interface:
     socket:
@@ -235,7 +243,7 @@ runs on the host and connects to the debug probe socket using
                   mode: server
                   port: 5100    # any free TCP port on localhost
 </code></pre>
-<p>Configure <code>interface:</code> in the <a href="utilities.html#sdsio-control-file-sdsioyml"><code>*.sdsio.yml</code> control file</a> as shown below:</p>
+<p>Configure <code>interface:</code> in the <a href="yaml.html#sdsio-configuration-file-sdsioyml">SDSIO configuration file</a> as shown below:</p>
 <pre><code class="language-yml">sdsio:
   interface:
     socket:
@@ -268,8 +276,8 @@ For example, an additional button on the board can be used to toggle between rec
 <pre><code class="language-bash">pip install pyyaml asyncio
 </code></pre>
 <h3 id="using-fvp-simulation-models">Using FVP Simulation Models</h3>
-<p>VSI3 implements the SDSIO VSI interface and is designed for regression testing on host computer and CI systems. The tests cases are configured using a <a href="utilities.html#sdsio-control-file-sdsioyml"><code>*.sdsio.yml</code> control file</a>. </p>
-<p>VSI3 locates a <a href="utilities.html#sdsio-control-file-sdsioyml"><code>*.sdsio.yml</code> control file</a> as follows:</p>
+<p>VSI3 implements the SDSIO VSI interface and is designed for regression testing on host computer and CI systems. The test cases are configured using an <a href="yaml.html#sdsio-configuration-file-sdsioyml">SDSIO configuration file</a>.</p>
+<p>VSI3 locates an <a href="yaml.html#sdsio-configuration-file-sdsioyml">SDSIO configuration file</a> as follows:</p>
 <ul>
 <li>If the environment variable <code>SDSIO_FVP</code> is set, it must be an <strong>absolute path</strong> to either a config file or a directory:<ul>
 <li><strong>File</strong> — used directly as the config file.</li>
@@ -283,7 +291,7 @@ For example, an additional button on the board can be used to toggle between rec
 <p class="admonition-title">Tip</p>
 <p>In Keil Studio you may set the <a href="https://mdk-packs.github.io/vscode-cmsis-solution-docs/zephyr.html#set-environment-variables">environment variable <code>SDSIO_FVP</code></a> using the Settings dialog with id <code>cmsis-csolution.environmentVariables</code>.</p>
 </div>
-<p>If a control file is found, the script reads the <code>sdsio:</code> root node. If <code>workdir:</code> is a relative path, it is interpreted relative to the simulator working directory.</p>
+<p>If a configuration file is found, the script reads the <code>sdsio:</code> root node. If <code>workdir:</code> is a relative path, it is interpreted relative to the simulator working directory.</p>
 <p><strong>Console output:</strong></p>
 <p>This is a example console output during simulation</p>
 <pre><code class="language-txt">FVP_Corstone_SSE-300_Ethos-U55 -f Board/Corstone-300/fvp_config.txt -a out/DataTest/SSE-300-U55/Debug/DataTest.hex  
@@ -333,8 +341,8 @@ When using an Ethos-U NPU it is important that the MAC configuration matches the
             </div>
           </div><footer>
     <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
-        <a href="template.html" class="btn btn-neutral float-left" title="SDS Template Application"><span class="icon icon-circle-arrow-left"></span> Previous</a>
-        <a href="utilities.html" class="btn btn-neutral float-right" title="Utilities">Next <span class="icon icon-circle-arrow-right"></span></a>
+        <a href="yaml.html" class="btn btn-neutral float-left" title="SDS YAML Files"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="template.html" class="btn btn-neutral float-right" title="SDS Template Application">Next <span class="icon icon-circle-arrow-right"></span></a>
     </div>
 
   <hr/>
@@ -361,10 +369,10 @@ When using an Ethos-U NPU it is important that the MAC configuration matches the
         </span>
     
     
-      <span><a href="template.html" style="color: #fcfcfc">&laquo; Previous</a></span>
+      <span><a href="yaml.html" style="color: #fcfcfc">&laquo; Previous</a></span>
     
     
-      <span><a href="utilities.html" style="color: #fcfcfc">Next &raquo;</a></span>
+      <span><a href="template.html" style="color: #fcfcfc">Next &raquo;</a></span>
     
   </span>
 </div>

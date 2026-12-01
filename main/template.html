@@ -51,11 +51,25 @@
                 <li class="toctree-l1"><a class="reference internal" href="overview.html">Overview</a>
                 </li>
               </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="theory.html">Theory of Operation</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="yaml.html">SDS YAML Files</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="sdsio.html">SDSIO Interface</a>
+                </li>
+              </ul>
               <ul class="current">
                 <li class="toctree-l1 current"><a class="reference internal current" href="#">SDS Template Application</a>
     <ul class="current">
     <li class="toctree-l2"><a class="reference internal" href="#sds-template-structure">SDS Template Structure</a>
         <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#supported-fvp-targets">Supported FVP targets</a>
+    </li>
     <li class="toctree-l3"><a class="reference internal" href="#record-mode">Record Mode</a>
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#playback-mode">Playback Mode</a>
@@ -102,15 +116,7 @@
                 </li>
               </ul>
               <ul>
-                <li class="toctree-l1"><a class="reference internal" href="sdsio.html">SDSIO Interface</a>
-                </li>
-              </ul>
-              <ul>
                 <li class="toctree-l1"><a class="reference internal" href="utilities.html">Utilities</a>
-                </li>
-              </ul>
-              <ul>
-                <li class="toctree-l1"><a class="reference internal" href="theory.html">Theory of Operation</a>
                 </li>
               </ul>
               <ul>
@@ -162,9 +168,51 @@ For hardware targets, the following <a href="sdsio.html">SDSIO interfaces</a> ar
 </ul>
 <p>With a custom SDSIO interface, alternative I/O configurations are possible.</p>
 <h2 id="sds-template-structure">SDS Template Structure</h2>
-<p>The structure of the SDS template application is shown below. Two projects let you choose between a data communication test and a user algorithm test. Three target types are available, allowing the test application to be deployed either on hardware (an evaluation board) or on one of two AVH FVP simulation models.</p>
+<p>The structure of the SDS template application is shown below. Two projects let
+you choose between a data communication test and a user algorithm test. The
+provided solution defines two target types for AVH FVP simulation models.</p>
 <p>A standard board layer, provided by several BSPs, implements the hardware interface. For communication, the SDSIO layer uses the MDK-Middleware or (for the AVH FVP target) a virtual simulation interface (VSI).</p>
 <p><img alt="SDS Template Structure" src="images/Template_Structure.png" /></p>
+<h3 id="supported-fvp-targets">Supported FVP targets</h3>
+<p>The <code>template/SDS.csolution.yml</code> file defines and tests the following target
+types:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Target type</th>
+<th style="text-align: left;">FVP model</th>
+<th style="text-align: left;">Processor and accelerator</th>
+<th style="text-align: left;">Board layer</th>
+<th style="text-align: left;">FVP configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>SSE-300-U55</code></td>
+<td style="text-align: left;"><code>FVP_Corstone_SSE-300_Ethos-U55</code></td>
+<td style="text-align: left;">Cortex-M55, Ethos-U55-256</td>
+<td style="text-align: left;"><code>Board/Corstone-300/Board-U55.clayer.yml</code></td>
+<td style="text-align: left;"><code>Board/Corstone-300/fvp_config_u55.txt</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SSE-320-U85</code></td>
+<td style="text-align: left;"><code>FVP_Corstone_SSE-320</code></td>
+<td style="text-align: left;">Cortex-M85, Ethos-U85-256</td>
+<td style="text-align: left;"><code>Board/Corstone-320/Board-U85.clayer.yml</code></td>
+<td style="text-align: left;"><code>Board/Corstone-320/fvp_config.txt</code></td>
+</tr>
+</tbody>
+</table>
+<p>For setup and configuration of Ethos-U enabled simulation models, refer to
+<a href="https://arm-software.github.io/CMSIS-Ethos-U/latest/integration/fvp-ethos-setup.html">Configure an FVP with Ethos-U</a>.</p>
+<p>The supplied Corstone-300 and Corstone-320 board directories also contain
+board layers and FVP configurations for other accelerator selections. These
+are reusable configurations, but they are not separate target types in the
+provided <code>SDS.csolution.yml</code> file.</p>
+<p>For vanilla Cortex-M simulation targets, refer to the
+<a href="https://arm-software.github.io/AVH/main/simulation/html/index.html">Arm Virtual Hardware models</a>.
+Add the required model as a target type by following
+<a href="#compile-for-custom-hardware">Compile for Custom Hardware</a>.</p>
 <p>The <code>Debug</code> and <code>Release</code> build types differ only in the optimization level and the amount of debug information printed.
 Both build types support recording and playback, controlled via <code>sdsFlags</code>. The <code>sdsFlags</code> value can be modified by the SDS application (using the function <code>sdsFlagsModify</code>) or by the SDSIO-Server, making it easy to switch between Record Mode and Playback Mode.</p>
 <div class="admonition note">
@@ -307,7 +355,8 @@ Because the input data stream can be repeated, it enables consistent verificatio
 </ul>
 </div>
 <h4 id="build-the-template-application">Build the Template Application</h4>
-<p>The SDS template application contains three targets (an evaluation board and two AVH FVP simulation models) and two projects:</p>
+<p>The provided SDS template solution contains two AVH FVP targets and two
+projects:</p>
 <ul>
 <li><strong>DataTest</strong> is a data communication test between target and SDSIO-Server or file system.</li>
 <li><strong>AlgorithmTest</strong> allows you to add the DSP or ML algorithm that should be tested.</li>
@@ -345,7 +394,7 @@ Because the input data stream can be repeated, it enables consistent verificatio
 <h3 id="recordingplayback-on-hardware-target">Recording/playback on Hardware Target</h3>
 <ol>
 <li>Select the <code>STM32F746G-DISCO</code> target with Project <code>DataTest</code> and Build Type <code>Debug</code> to record/playback SDS data files.</li>
-<li>Configure the file <code>datatest.sdsio.yml</code> for your selected <a href="utilities.html#interface">communication interface</a>.</li>
+<li>Configure the file <code>datatest.sdsio.yml</code> for your selected <a href="yaml.html#interface">communication interface</a>.</li>
 <li>Start the <a href="utilities.html#sdsio-server">SDSIO-Server</a> with <code>python sdsio-server.py -c datatest.sdsio.yml</code>.</li>
 <li>Build and Run the application.</li>
 <li>Use <a href="utilities.html#sds-check">SDS-Check</a> to verify correctness of the recording.</li>
@@ -382,7 +431,7 @@ python sds-check.py -i Test_Out.1.sds
 </ol>
 <p>By default, the Template application includes a <code>datatest.sdsio.yml</code> configuration file that specifies playback of the <code>Test_In.0.sds</code> file,
 while new output recordings are stored in the <code>Test_Out.0.p.sds</code> file.</p>
-<p>Refer to <a href="utilities.html#sdsio-control-file-sdsioyml">SDSIO control file: <code>sdsio.yml</code></a> for more information and configuration of playback files using the <a href="utilities.html#play"><code>play:</code></a> node.</p>
+<p>Refer to the <a href="yaml.html#sdsio-configuration-file-sdsioyml">SDSIO configuration file</a> for more information and configuration of playback files using the <a href="yaml.html#play"><code>play:</code></a> node.</p>
 <p>To verify correctness of the recording using the SDS-Check utility, use the following command:</p>
 <pre><code class="language-bash">python sds-check.py -i Test_Out.0.p.sds
 </code></pre>
@@ -413,8 +462,8 @@ while new output recordings are stored in the <code>Test_Out.0.p.sds</code> file
             </div>
           </div><footer>
     <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
-        <a href="overview.html" class="btn btn-neutral float-left" title="Overview"><span class="icon icon-circle-arrow-left"></span> Previous</a>
-        <a href="sdsio.html" class="btn btn-neutral float-right" title="SDSIO Interface">Next <span class="icon icon-circle-arrow-right"></span></a>
+        <a href="sdsio.html" class="btn btn-neutral float-left" title="SDSIO Interface"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="utilities.html" class="btn btn-neutral float-right" title="Utilities">Next <span class="icon icon-circle-arrow-right"></span></a>
     </div>
 
   <hr/>
@@ -441,10 +490,10 @@ while new output recordings are stored in the <code>Test_Out.0.p.sds</code> file
         </span>
     
     
-      <span><a href="overview.html" style="color: #fcfcfc">&laquo; Previous</a></span>
+      <span><a href="sdsio.html" style="color: #fcfcfc">&laquo; Previous</a></span>
     
     
-      <span><a href="sdsio.html" style="color: #fcfcfc">Next &raquo;</a></span>
+      <span><a href="utilities.html" style="color: #fcfcfc">Next &raquo;</a></span>
     
   </span>
 </div>

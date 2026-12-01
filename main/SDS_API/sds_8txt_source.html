@@ -52,7 +52,11 @@
                 </li>
               </ul>
               <ul>
-                <li class="toctree-l1"><a class="reference internal" href="../template.html">SDS Template Application</a>
+                <li class="toctree-l1"><a class="reference internal" href="../theory.html">Theory of Operation</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../yaml.html">SDS YAML Files</a>
                 </li>
               </ul>
               <ul>
@@ -60,11 +64,11 @@
                 </li>
               </ul>
               <ul>
-                <li class="toctree-l1"><a class="reference internal" href="../utilities.html">Utilities</a>
+                <li class="toctree-l1"><a class="reference internal" href="../template.html">SDS Template Application</a>
                 </li>
               </ul>
               <ul>
-                <li class="toctree-l1"><a class="reference internal" href="../theory.html">Theory of Operation</a>
+                <li class="toctree-l1"><a class="reference internal" href="../utilities.html">Utilities</a>
                 </li>
               </ul>
               <ul>
@@ -116,6 +120,19 @@
 
 
 
+}
+
+status = sdsRead(read_id, &amp;timeslot, NULL, 0U);
+if (status == 0) {
+  /* Empty block read successfully; timeslot identifies the block. */
+} else if (status &lt; 0) {
+  /* Handle SDS_NO_DATA, SDS_EOS, or another error. */
+}
+\endcode
+
+Thread safety is ensured by allowing only a single thread to read from a given stream at a time.
+However, multiple threads can concurrently read from different streams, enabling parallel operations across multiple streams.
+*/
 
 
 
