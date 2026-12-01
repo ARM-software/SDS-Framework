@@ -28,7 +28,7 @@ The [`layer/sdsio/usb/sdsio_usb.clayer.yml`](https://github.com/ARM-software/SDS
 
 ### Using USB Interface
 
-To access [SDS data files](theory.md#sds-data-files), configure the `*.sdsio.yml` file with the [`interface - usb:`](utilities.md#usb) node and start the [SDSIO-Server](utilities.md#sdsio-server) on the host computer with:
+To access [SDS data files](theory.md#sds-data-files), configure the `*.sdsio.yml` file with the [`interface - usb:`](yaml.md#usb) node and start the [SDSIO-Server](utilities.md#sdsio-server) on the host computer with:
 
 ```bash
 >python sdsio-server.py -c myproject.sdsio.yml
@@ -56,7 +56,7 @@ The [`layer/sdsio/network/sdsio_network.clayer.yml`](https://github.com/ARM-soft
 
 ### Using Network Interface
 
-To access [SDS data files](theory.md#sds-data-files), configure the `*.sdsio.yml` file with the [`interface - socket:`](utilities.md#socket) node for Network interface, and start the [SDSIO-Server](utilities.md#sdsio-server) on the host computer with:
+To access [SDS data files](theory.md#sds-data-files), configure the `*.sdsio.yml` file with the [`interface - socket:`](yaml.md#socket) node for Network interface, and start the [SDSIO-Server](utilities.md#sdsio-server) on the host computer with:
 
 ```bash
 >python sdsio-server.py -c myproject.sdsio.yml
@@ -83,10 +83,14 @@ The SDSIO layer communicates with the host computer via an RTT socket exposed by
 debug probe software. The [SDSIO-Server](https://arm-software.github.io/SDS-Framework/main/utilities.html#sdsio-server)
 runs on the host and connects to the debug probe socket using
 [socket connect mode](https://arm-software.github.io/SDS-Framework/main/utilities.html#socket-mode-command-line).
+RTT has no board-layer API requirements and is therefore flexible across
+targets, but it requires an active connection through a debug probe and
+debugger software that support RTT, such as SEGGER J-Link or pyOCD with a
+compatible probe.
 
 #### Connect with SEGGER J-Link
 
-Configure `interface:` in the [`*.sdsio.yml` control file](utilities.md#sdsio-control-file-sdsioyml) as shown below:
+Configure `interface:` in the [SDSIO configuration file](yaml.md#sdsio-configuration-file-sdsioyml) as shown below:
 
 ```yml
 sdsio:
@@ -130,7 +134,7 @@ pyOCD can expose each RTT channel as a TCP socket server. RTT is configured unde
                   port: 5100    # any free TCP port on localhost
 ```
 
-Configure `interface:` in the [`*.sdsio.yml` control file](utilities.md#sdsio-control-file-sdsioyml) as shown below:
+Configure `interface:` in the [SDSIO configuration file](yaml.md#sdsio-configuration-file-sdsioyml) as shown below:
 
 ```yml
 sdsio:
@@ -183,9 +187,9 @@ pip install pyyaml asyncio
 
 ### Using FVP Simulation Models
 
-VSI3 implements the SDSIO VSI interface and is designed for regression testing on host computer and CI systems. The tests cases are configured using a [`*.sdsio.yml` control file](utilities.md#sdsio-control-file-sdsioyml). 
+VSI3 implements the SDSIO VSI interface and is designed for regression testing on host computer and CI systems. The test cases are configured using an [SDSIO configuration file](yaml.md#sdsio-configuration-file-sdsioyml).
 
-VSI3 locates a [`*.sdsio.yml` control file](utilities.md#sdsio-control-file-sdsioyml) as follows:
+VSI3 locates an [SDSIO configuration file](yaml.md#sdsio-configuration-file-sdsioyml) as follows:
 
 - If the environment variable `SDSIO_FVP` is set, it must be an **absolute path** to either a config file or a directory:
     - **File** — used directly as the config file.
@@ -196,7 +200,7 @@ VSI3 locates a [`*.sdsio.yml` control file](utilities.md#sdsio-control-file-sdsi
 !!! Tip
     In Keil Studio you may set the [environment variable `SDSIO_FVP`](https://mdk-packs.github.io/vscode-cmsis-solution-docs/zephyr.html#set-environment-variables) using the Settings dialog with id `cmsis-csolution.environmentVariables`.
 
-If a control file is found, the script reads the `sdsio:` root node. If `workdir:` is a relative path, it is interpreted relative to the simulator working directory.
+If a configuration file is found, the script reads the `sdsio:` root node. If `workdir:` is a relative path, it is interpreted relative to the simulator working directory.
 
 **Console output:**
 

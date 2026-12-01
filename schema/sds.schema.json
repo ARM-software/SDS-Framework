@@ -1,5 +1,5 @@
 {
-    "$comment" : "For documentation refer to https://arm-software.github.io/SDS-Framework/main/theory.html#sds-metadata-format",
+    "$comment" : "For documentation refer to https://arm-software.github.io/SDS-Framework/main/yaml.html#sds-metadata-format",
     "$schema" : "https://json-schema.org/draft/2020-12/schema",
     "title" : "SDS Metadata",
     "description" : "Metadata description for SDS data file content",
@@ -7,41 +7,59 @@
     "version" : "3.1.0",
     "properties" : {
         "sds" : {
-            "title" : "sds:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#sds-metadata-format",
+            "title" : "sds:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#sds-metadata-format",
             "description" : "Metadata description for SDS data file content",
             "type" : "object",
             "properties" : {
                 "name" : {
-                    "title" : "name:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#sds-metadata-format",
+                    "title" : "name:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#sds-metadata-format",
                     "type" : "string",
                     "description" : "Name of the Synchronous Data Stream (SDS)"
                 },
                 "description" : {
-                    "title" : "description:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#sds-metadata-format",
+                    "title" : "description:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#sds-metadata-format",
                     "type" : "string",
                     "description" : "Additional descriptive text (optional)"
                 },
                 "block-frequency" : {
-                    "title" : "block-frequency:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#sds-metadata-format",
+                    "title" : "block-frequency:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#sds-metadata-format",
                     "type" : "number",
                     "exclusiveMinimum" : 0,
                     "description" : "Frequency in Hz (interval) of data blocks within a data stream (optional)"
                 },
                 "sample-frequency" : {
-                    "title" : "sample-frequency:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#sds-metadata-format",
+                    "title" : "sample-frequency:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#sds-metadata-format",
                     "type" : "number",
                     "exclusiveMinimum" : 0,
                     "description" : "Frequency in Hz (sample rate) of samples within a data block (optional)"
                 },
                 "tick-frequency" : {
-                    "title" : "tick-frequency:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#sds-metadata-format",
+                    "title" : "tick-frequency:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#sds-metadata-format",
                     "type" : "number",
                     "exclusiveMinimum" : 0,
                     "description" : "Tick frequency in Hz of the timeslot value (optional); default: 1000 Hz",
                     "default" : 1000
                 },
+                "classes" : {
+                    "title" : "classes:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#class-definitions",
+                    "type" : "array",
+                    "description" : "Named mappings from stored integer indices to class labels",
+                    "minItems" : 1,
+                    "items" : {
+                        "$ref" : "#/$defs/classDefinition"
+                    }
+                },
+                "header" : {
+                    "title" : "header:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#data-block-header",
+                    "type" : "array",
+                    "description" : "Fixed-size values stored once at the beginning of each value-list data block",
+                    "minItems" : 1,
+                    "items" : {
+                        "$ref" : "#/$defs/valueContent"
+                    }
+                },
                 "content" : {
-                    "title" : "content:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#sds-metadata-format",
+                    "title" : "content:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#sds-metadata-format",
                     "type" : "array",
                     "description" : "List of stream content entries captured in one data block",
                     "minItems" : 1,
@@ -60,83 +78,152 @@
                     }
                 }
             },
-            "required" : [ "name", "content" ]
+            "required" : [ "name", "content" ],
+            "allOf" : [
+                {
+                    "if" : {
+                        "required" : [ "header" ]
+                    },
+                    "then" : {
+                        "properties" : {
+                            "content" : {
+                                "items" : {
+                                    "$ref" : "#/$defs/valueContent"
+                                }
+                            }
+                        }
+                    }
+                }
+            ],
+            "additionalProperties" : false
         }
     },
     "required" : [ "sds" ],
     "$defs" : {
+        "classDefinition" : {
+            "title" : "class:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#class-definitions",
+            "type" : "object",
+            "properties" : {
+                "class" : {
+                    "type" : "string",
+                    "minLength" : 1,
+                    "description" : "Global class name"
+                },
+                "selection" : {
+                    "title" : "selection:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#class-definitions",
+                    "type" : "string",
+                    "description" : "Class selection behavior (optional); default: one-of",
+                    "enum" : [ "one-of", "multiple" ],
+                    "default" : "one-of"
+                },
+                "values" : {
+                    "type" : "object",
+                    "description" : "Mapping of integer indices to string labels",
+                    "minProperties" : 1,
+                    "patternProperties" : {
+                        "^-?(0|[1-9][0-9]*)$" : {
+                            "type" : "string"
+                        }
+                    },
+                    "additionalProperties" : false
+                }
+            },
+            "required" : [ "class", "values" ],
+            "additionalProperties" : false
+        },
         "valueContent" : {
-            "title" : "value:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#value-list-data-stream",
+            "title" : "value:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#value-list-data-stream",
             "type" : "object",
             "properties" : {
                 "value" : {
-                    "title" : "value:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#value-list-data-stream",
+                    "title" : "value:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#value-list-data-stream",
                     "type" : "string",
                     "description" : "Name of the value"
                 },
                 "type" : {
-                    "title" : "type:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#value-list-data-stream",
+                    "title" : "type:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#value-list-data-stream",
                     "type" : "string",
-                    "description" : "Data type of the value"
+                    "description" : "Data type of the value",
+                    "enum" : [ "int8_t", "uint8_t", "int16_t", "uint16_t", "int32_t", "uint32_t", "float", "double" ]
+                },
+                "class" : {
+                    "title" : "class:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#class-definitions",
+                    "type" : "string",
+                    "minLength" : 1,
+                    "description" : "Global class name for an integer value (optional)"
                 },
                 "dim-x" : {
-                    "title" : "dim-x:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#value-list-data-stream",
+                    "title" : "dim-x:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#value-list-data-stream",
                     "type" : "integer",
                     "minimum" : 1,
                     "description" : "Array size x (optional); default: 1",
                     "default" : 1
                 },
                 "dim-y" : {
-                    "title" : "dim-y:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#value-list-data-stream",
+                    "title" : "dim-y:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#value-list-data-stream",
                     "type" : "integer",
                     "minimum" : 1,
                     "description" : "Array size y (optional); default: 1",
                     "default" : 1
                 },
                 "offset" : {
-                    "title" : "offset:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#value-list-data-stream",
+                    "title" : "offset:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#value-list-data-stream",
                     "type" : "number",
                     "description" : "Offset of the value (optional); default: 0",
                     "default" : 0
                 },
                 "scale" : {
-                    "title" : "scale:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#value-list-data-stream",
+                    "title" : "scale:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#value-list-data-stream",
                     "type" : "number",
                     "description" : "Scale factor of the value (optional); default: 1.0",
                     "default" : 1.0
                 },
                 "unit" : {
-                    "title" : "unit:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#value-list-data-stream",
+                    "title" : "unit:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#value-list-data-stream",
                     "type" : "string",
                     "description" : "Physical unit of the value (optional)"
                 }
             },
             "required" : [ "value", "type" ],
+            "allOf" : [
+                {
+                    "if" : {
+                        "required" : [ "class" ]
+                    },
+                    "then" : {
+                        "properties" : {
+                            "type" : {
+                                "enum" : [ "int8_t", "uint8_t", "int16_t", "uint16_t", "int32_t", "uint32_t" ]
+                            }
+                        }
+                    }
+                }
+            ],
             "additionalProperties" : false
         },
         "audioContent" : {
-            "title" : "audio:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#audio-data-stream",
+            "title" : "audio:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#audio-data-stream",
             "type" : "object",
             "properties" : {
                 "audio" : {
-                    "title" : "audio:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#audio-data-stream",
+                    "title" : "audio:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#audio-data-stream",
                     "type" : "object",
                     "description" : "Audio format specification",
                     "properties" : {
                         "bit-depth" : {
-                            "title" : "bit-depth:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#audio-data-stream",
+                            "title" : "bit-depth:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#audio-data-stream",
                             "type" : "integer",
                             "minimum" : 1,
                             "description" : "Bits per audio sample"
                         },
                         "channels" : {
-                            "title" : "channels:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#audio-data-stream",
+                            "title" : "channels:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#audio-data-stream",
                             "type" : "integer",
                             "minimum" : 1,
                             "description" : "Number of interleaved audio channels"
                         },
                         "format" : {
-                            "title" : "format:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#audio-data-stream",
+                            "title" : "format:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#audio-data-stream",
                             "type" : "string",
                             "description" : "Audio format used (optional); default: pcm; currently only pcm is supported",
                             "enum" : [ "pcm" ],
@@ -151,40 +238,40 @@
             "additionalProperties" : false
         },
         "imageContent" : {
-            "title" : "image:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#image-data-stream",
+            "title" : "image:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#image-data-stream",
             "type" : "object",
             "properties" : {
                 "image" : {
-                    "title" : "image:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#image-data-stream",
+                    "title" : "image:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#image-data-stream",
                     "type" : "object",
                     "description" : "Image (camera data) format specification",
                     "properties" : {
                         "pixel_format" : {
-                            "title" : "pixel_format:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#image-data-stream",
+                            "title" : "pixel_format:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#image-data-stream",
                             "type" : "string",
                             "description" : "Pixel format identifier",
                             "enum" : [ "RAW8", "RAW10", "RGB565", "RGB888", "NV12", "NV21", "I420", "NV16", "NV61", "YUYV", "UYVY", "YUV422P", "YUV444", "YUV444P" ]
                         },
                         "width" : {
-                            "title" : "width:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#image-data-stream",
+                            "title" : "width:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#image-data-stream",
                             "type" : "integer",
                             "minimum" : 1,
                             "description" : "Number of pixels per row"
                         },
                         "height" : {
-                            "title" : "height:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#image-data-stream",
+                            "title" : "height:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#image-data-stream",
                             "type" : "integer",
                             "minimum" : 1,
                             "description" : "Number of rows"
                         },
                         "stride_bytes" : {
-                            "title" : "stride_bytes:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#image-data-stream",
+                            "title" : "stride_bytes:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#image-data-stream",
                             "type" : "integer",
                             "minimum" : 1,
                             "description" : "Bytes per row for single-plane formats"
                         },
                         "planes" : {
-                            "title" : "planes:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#image-data-stream",
+                            "title" : "planes:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#image-data-stream",
                             "type" : "array",
                             "description" : "Per-plane stride for multi-plane formats",
                             "minItems" : 2,
@@ -193,7 +280,7 @@
                                 "type" : "object",
                                 "properties" : {
                                     "stride_bytes" : {
-                                        "title" : "stride_bytes:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/theory.html#image-data-stream",
+                                        "title" : "stride_bytes:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#image-data-stream",
                                         "type" : "integer",
                                         "minimum" : 1,
                                         "description" : "Bytes per row for this plane"

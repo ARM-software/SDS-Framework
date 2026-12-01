@@ -1,4 +1,4 @@
-﻿# Theory of Operation
+# Theory of Operation
 
 <!-- markdownlint-disable MD013 -->
 <!-- markdownlint-disable MD036 -->
@@ -51,7 +51,6 @@ sequenceDiagram
     Note over sdsControlThread: Close data streams
     Note over sdsThread: Flush and close<br/> data streams
 ```
-
 ## SDS Data Files
 
 Each data stream is stored in a separate SDS data file. In the diagram below `SCinput.0.sds` is the input to Signal Conditioning, `SCoutput.0.sds` is the output of Signal Conditioning, and `MLoutput.0.sds` is the output of the ML Model. Each execution of the algorithm is represented by a data block with a `timeslot`. The `timeslot` allows correlating blocks from different streams.
@@ -63,6 +62,8 @@ All data blocks of one algorithm execution have the same timeslot value as shown
 - Each call to the function `sdsWrite` writes one complete data block.
 - Each call to the function `sdsRead` reads one complete data block.
 
+For the metadata, data-tag, and configuration files associated with SDS data streams, see [SDS YAML Files](yaml.md).
+
 ### File Format
 
 Each SDS file contains a sequence of variable-size data blocks. Every data block has the following information:
@@ -72,6 +73,8 @@ Each SDS file contains a sequence of variable-size data blocks. Every data block
 3. **data block**: SDS stream content (little endian, no padding) as described by the corresponding `*.sds.yml` [metadata file](#sds-metadata-format).
 
 This structure supports recording and playback of multiple data streams that may have jitter. The timeslot information allows correlating data blocks from different data streams and enables sensor fusion applications where multiple data streams are combined as training input to one machine learning algorithm.
+
+A data block with size=0 is valid and can mark an operation that produced no data output and is used for alignment with other data streams.
 
 ### Filenames
 
@@ -96,9 +99,9 @@ Each subsequent recording session uses the next `<label>` number in the sequence
 
 **Playback:**
 
-When a [`*.sdsio.yml` control file](utilities.md#sdsio-control-file-sdsioyml) is used and contains a [`play:`](utilities.md#play) node, the `<label>` is specified in the corresponding [`step:`](utilities.md#play).
+When an [SDSIO configuration file](yaml.md#sdsio-configuration-file-sdsioyml) is used and contains a [`play:`](yaml.md#play) node, the `<label>` is specified in the corresponding [`step:`](yaml.md#play).
 
-When `*.sdsio.yml` control file is not used, the `<label>` is a sequential number starting at 0. If the corresponding file does not exist, the open operation fails.
+When an SDSIO configuration file is not used, the `<label>` is a sequential number starting at 0. If the corresponding file does not exist, the open operation fails.
 
 !!! Note
     - Files recorded during playback include an additional `.p` before the `.sds` extension to
@@ -118,248 +121,68 @@ The same timeslot connects different SDS file data blocks. It is useful to
 use the same timeslot for the recording of data blocks in different data streams for one iteration of a DSP or ML algorithm.
 In most cases the granularity of an RTOS tick (typically 1ms) is a good choice for a timeslot resolution.
 
-## SDS Metadata Format
+### Classes
 
-The content of each data stream may be described in an SDS metadata file in [YAML format](https://en.wikipedia.org/wiki/YAML) that is created by the user. Data conversion utilities and data viewers use this metadata to interpret the binary stream content. For example, a data stream named `sensorX` (stored in files `sensorX.0.sds`, `sensorX.1.sds`, ...) can be described with a corresponding metadata file `sensorX.sds.yml` as shown below.
+An integer value may represent an index into a set of class labels, for example
+the result of an image classifier or keyword-spotting model. SDS metadata can
+define a named class that maps the stored integer indices to human-readable
+labels. Class names are global within the scope of one
+[SDSIO configuration file](yaml.md#sdsio-configuration-file-sdsioyml) so
+that the metadata of its streams and their applicable data tags can refer to
+the same class.
 
-![SDS Metadata Format](./images/SDS-Metainfo.png "SDS Metadata Format")
+The stored SDS data contains the integer index and is not changed by the class
+definition. A viewer may show both representations, for example `2 (car)`.
+Class mappings may contain negative or sparse indices. If an index is not in the
+mapping, the stored value remains valid and a viewer displays `?` in place of a
+label.
 
-The following section defines the YAML format of this metadata file. The file [`schema/sds.schema.json`](https://github.com/ARM-software/SDS-Framework/blob/main/schema/sds.schema.json) is a schema description of the SDS metadata format.
+Each class may define its selection behavior. `one-of`, which is the default,
+permits at most one active label from the class. `multiple` permits several
+labels to be active at the same time.
 
-`sds:`                                | Start of the SDS format description
-:-------------------------------------|---------------------------------------------------
-&nbsp;&nbsp;&nbsp; `name:`            | Name of the Synchronous Data Stream (required)
-&nbsp;&nbsp;&nbsp; `description:`     | Additional descriptive text (optional)
-&nbsp;&nbsp;&nbsp; `block-frequency:` | Frequency in Hz (interval) of data blocks within a data stream (optional, see note)
-&nbsp;&nbsp;&nbsp; `sample-frequency:`| Frequency in Hz (sample rate) of samples within a data block (optional, see note)
-&nbsp;&nbsp;&nbsp; `tick-frequency:`  | Tick frequency in Hz of the timeslot value (optional); default: 1000 Hz
-&nbsp;&nbsp;&nbsp; `content:`         | List of values captured (required, see below)
+Every definition with the same class name within that configuration scope must
+have the same effective selection behavior and index-to-label mapping. An omitted `selection:`
+is equivalent to `selection: one-of`. This permits values from different streams
+and labels from `*.sds-tag.yml` files to be aligned by their global class name.
 
-!!! Note
-    - `block-frequency:` is optional as it can be derived from the timeslot value in combination with `tick-frequency:`.
-    - `sample-frequency:` is required when a data block contains a temporal sequence sampled at a fixed rate. Omit it when all records share the block timeslot.
-    - SDS v3.0 used `frequency:` to indicate a sample rate. In SDS v3.1 this is renamed to `sample-frequency:` to clarify the information.
-
-The picture below shows how `sample-frequency:` and `block-frequency:` are applied. When data streams from different sources are combined, data blocks may vary in size.
-
-![Data Block Size and Sample Frequency](./images/SDS-Metainfo2.png "Data Block Size and Sample Frequency")
-
-The `content:` list describes the binary layout of one data block. Depending on the stream type, it uses these nodes:
-
-- [`value:`](#value-list-data-stream) list entries to describe discrete values, such as sensor channels or algorithm outputs. A data block can contain multiple samples, so the `block size` is a multiple of the sample size. A `block size` of 0 indicates that no sample is available in that timeslot.
-- [`audio:`](#audio-data-stream) entry to describe audio channel parameters.
-- [`image:`](#image-data-stream) entry to describe a camera stream with frame layout parameters.
-
-### Data blocks, records, and values
-
-An SDS stream contains data blocks. One data block represents one application operation, typically one DSP processing step or ML inference. A data block contains zero or more records, and each record contains the values listed under `content:` in the specified order. For temporal data, these records are also called samples.
-
-For a `value:` list, the data block repeats the described record layout. The number of records is calculated as:
-
-```txt
-record count = block size / record size
-```
-
-The meaning of multiple records depends on the stream:
-
-- **Temporal sequence:** Records were acquired consecutively. `sample-frequency:` specifies their rate and therefore the time interval between them. For example, one motion-inference block may contain 125 consecutive accelerometer samples.
-- **Result collection:** Records were produced by the same operation and share the block timeslot. `sample-frequency:` is omitted because the records are not a temporal sequence. For example, one object-detection block may contain a variable number of detected objects.
-
-The timeslot identifies the complete data block or application operation. It does not provide an individual acquisition time for every record. When exact per-record times are required, include a timestamp as another value in each record.
-
-### Value-list data stream
-
-Typically describes the sample layout of a sensor data stream or the output of ML algorithms. A data block may contain several samples as shown in the picture above. The `sample-frequency:` should be specified when the data stream uses a discrete sample rate.
-
-With `dim-x:` and `dim-y:` arrays can be composed. The equivalent representation in C is "*type name[dim-y][dim-x]*".
-
-`content:`                           | Value list in the order stored in the data block
-:------------------------------------|---------------------------------------------------
-`- value:`                           | Name of the value (required)
-&nbsp;&nbsp;&nbsp; `type:`           | Data type of the value (required)
-&nbsp;&nbsp;&nbsp; `dim-x:`          | Array size x (optional); default: 1
-&nbsp;&nbsp;&nbsp; `dim-y:`          | Array size y (optional); default: 1
-&nbsp;&nbsp;&nbsp; `offset:`         | Offset of the value (optional); default: 0
-&nbsp;&nbsp;&nbsp; `scale:`          | Scale factor of the value (optional); default: 1.0
-&nbsp;&nbsp;&nbsp; `unit:`           | Physical unit of the value (optional)
-
-The following examples show metadata files for several value-list data streams.
-
-#### Example: Gyroscope data
-
-The following `sensorX.sds.yml` describes the binary layout of the `sensorX` data stream:
+For example, the following class maps three stored object indices to their
+labels:
 
 ```yml
-sds:                   # describes a synchronous data stream
-  name: sensorX        # user defined name
-  description: Gyroscope stream with 1KHz sample rate, plus additional user data
-  sample-frequency: 1000
-  content:
-    - value: x         # Value name is 'x'
-      type:  uint16_t  # stored using a 16-bit unsigned int
-      scale: 0.2       # value is scaled by 0.2
-      unit: dps        # base unit of the value
-    - value: y
-      type: uint16_t
-      scale: 0.2
-      unit: dps
-    - value: z
-      type: uint16_t
-      unit: dps        # scale 1.0 is default
-    - value: temp
-      type: float
-      unit: degree Celsius
-    - value: raw
-      type: uint16_t   # raw data, no scale or unit given
-    - value: flag
-      type: uint32_t:1 # a single bit stored in a 32-bit int
+classes:
+  - class: object
+    selection: multiple
+    values:
+      0: person
+      1: bicycle
+      2: car
 ```
 
-#### Example: Time-of-Flight data
 
-The following `ToF.sds.yml` metadata describes data from a Time-of-Flight sensor:
+<a id="sds-metadata-format"></a>
+<a id="supported-data-types"></a>
+<a id="class-definitions"></a>
+<a id="data-block-header"></a>
+<a id="data-blocks-records-and-values"></a>
+<a id="value-list-data-stream"></a>
+<a id="audio-data-stream"></a>
+<a id="image-data-stream"></a>
+<a id="sds-data-tag-files"></a>
+<a id="data-tag-format"></a>
+<a id="data-tag-examples"></a>
 
-```yml
-sds:                   # describes a synchronous data stream
-  name: ToF            # user defined name
-  description: Time-of-Flight sensor with 8x8 matrix
-  content:
-    - value: distance  # Value name is 'distance'
-      type:  uint16_t  # stored using a 16-bit unsigned int
-      dim-x: 8
-      dim-y: 8
-```
+## Describe and Configure SDS Data
 
-#### Example: Motion-inference input
+To interpret recorded data, tools need an
+[SDS metadata file](yaml.md#sds-metadata-format) that describes each stream's
+binary layout. Optional [data-tag files](yaml.md#sds-data-tag-files) add labels
+and annotations, while an
+[SDSIO configuration file](yaml.md#sdsio-configuration-file-sdsioyml) defines
+interfaces, playback, streams, and viewer settings.
 
-The following `Motion.sds.yml` metadata describes motion samples used together as the input to one inference:
-
-```yml
-sds:
-  name: motion
-  description: Motion samples used for one inference
-  sample-frequency: 1000
-  content:
-    - value: x
-      type: float
-    - value: y
-      type: float
-    - value: z
-      type: float
-```
-
-One record contains the three values `x`, `y`, and `z` and has a size of 12 bytes. A data block containing 125 records has a block size of 1500 bytes. The records form a temporal sequence sampled at 1 kHz, while the complete block is processed by one inference and has one timeslot.
-
-#### Example: Object-detection output
-
-The following `Object.sds.yml` metadata describes a variable-size collection of objects produced by one inference:
-
-```yml
-sds:
-  name: detections
-  description: 0 - n objects detected in one inference
-  content:
-    - value: class_id
-      type: uint32_t
-    - value: confidence
-      type: float
-    - value: x
-      type: uint32_t
-    - value: y
-      type: uint32_t
-    - value: width
-      type: uint32_t
-    - value: height
-      type: uint32_t
-```
-
-One detection record has a size of 24 bytes. For example, a block size of 240 bytes contains 10 object detections. The number of detections may vary between blocks and is calculated by dividing the block size by 24. `sample-frequency:` is omitted because all detections are results of the same inference and share the block timeslot.
-
-!!! Note
-    - A variable-size segmentation mask cannot be described as a fixed-size detection record. It may be stored in a separate image or mask stream and correlated with the detection stream using the same timeslot.
-
-### Audio data stream
-
-Describes audio data format, typically used for a microphone data stream.
-
-`content:`                                               | Audio metadata for `content:` node
-:--------------------------------------------------------|:---------------------------------------------------
-`- audio:`                                               | Audio format specification
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; `bit-depth:`        | Bits per audio sample (required)
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; `channels:`         | Number of interleaved audio channels (required)
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; `format:`           | Audio format used (optional); default: `pcm`; currently only `pcm` is supported
-
-**Example:**
-
-```yml
-sds:
-  name: Mono
-  description: Mono 16-bit PCM microphone
-  sample-frequency: 16000
-  content:
-    - audio:
-        bit-depth: 16
-        channels: 1
-        format: pcm
-```
-
-### Image data stream
-
-Describes the image data format, typically used for a camera data stream.
-
-`content:`                                             | Image metadata for `content:` node
-:------------------------------------------------------|:---------------------------------------------------
-`- image:`                                             | Image (camera data) format specification
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; `pixel_format:`   | Pixel format identifier (required)
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; `width:`          | Number of pixels per row (required, integer >= 1)
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; `height:`         | Number of rows (required, integer >= 1)
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; `stride_bytes:`   | Bytes per row for single-plane formats (optional, see note)
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; `planes:`         | Per-plane stride for multi-plane formats (optional, 2..3 entries, see note)
-
-`planes:`                            | Per-plane metadata entry
-:------------------------------------|---------------------------------------------------
-`- stride_bytes:`                    | Bytes per row for this plane (required, integer >= 1)
-
-!!! Note
-    - For `image:`, exactly one of `stride_bytes:` or `planes:` must be provided.
-
-Template files for various image data formats are located in [`schema/image_format`](https://github.com/ARM-software/SDS-Framework/tree/main/schema/image_format).
-These templates are listed below and use Linux V4L2 references.
-
-`pixel_format:` | Template file | V4L2 reference page
-:---------------------|:--------------|:------------------
-`RAW8` | `RAW8.sds.yml` | [Luma-Only formats](https://www.kernel.org/doc/html/latest/userspace-api/media/v4l/pixfmt-yuv-luma.html) *(GREY family)*
-`RAW10` | `RAW10.sds.yml` | [10-bit Bayer (expanded to 16-bit)](https://www.kernel.org/doc/html/latest/userspace-api/media/v4l/pixfmt-srggb10.html)
-`RGB565` | `RGB565.sds.yml` | [RGB formats](https://www.kernel.org/doc/html/latest/userspace-api/media/v4l/pixfmt-rgb.html)
-`RGB888` | `RGB888.sds.yml` | [RGB formats](https://www.kernel.org/doc/html/latest/userspace-api/media/v4l/pixfmt-rgb.html) *(RGB24)*
-`NV12` | `NV12.sds.yml` | [Planar YUV formats](https://www.kernel.org/doc/html/latest/userspace-api/media/v4l/pixfmt-yuv-planar.html)
-`NV21` | `NV21.sds.yml` | [Planar YUV formats](https://www.kernel.org/doc/html/latest/userspace-api/media/v4l/pixfmt-yuv-planar.html)
-`I420` | `I420.sds.yml` | [Planar YUV formats](https://www.kernel.org/doc/html/latest/userspace-api/media/v4l/pixfmt-yuv-planar.html) *(YUV420 / YU12 family)*
-`NV16` | `NV16.sds.yml` | [Planar YUV formats](https://www.kernel.org/doc/html/latest/userspace-api/media/v4l/pixfmt-yuv-planar.html)
-`NV61` | `NV61.sds.yml` | [Planar YUV formats](https://www.kernel.org/doc/html/latest/userspace-api/media/v4l/pixfmt-yuv-planar.html)
-`YUYV` | `YUYV.sds.yml` | [Packed YUV formats](https://www.kernel.org/doc/html/latest/userspace-api/media/v4l/pixfmt-packed-yuv.html)
-`UYVY` | `UYVY.sds.yml` | [Packed YUV formats](https://www.kernel.org/doc/html/latest/userspace-api/media/v4l/pixfmt-packed-yuv.html)
-`YUV422P` | `YUV422P.sds.yml` | [Planar YUV formats](https://www.kernel.org/doc/html/latest/userspace-api/media/v4l/pixfmt-yuv-planar.html)
-`YUV444` | `YUV444.sds.yml` | [Packed YUV formats](https://www.kernel.org/doc/html/latest/userspace-api/media/v4l/pixfmt-packed-yuv.html) *(packed 4:4:4)*
-`YUV444P` | `YUV444P.sds.yml` | [Planar YUV formats](https://www.kernel.org/doc/html/latest/userspace-api/media/v4l/pixfmt-yuv-planar.html) *(YUV444M family)*
-
-!!! Note
-    - When RAW10 is packed (4 pixels in 5 bytes), use [10-bit packed Bayer formats](https://www.kernel.org/doc/html/latest/userspace-api/media/v4l/pixfmt-srggb10p.html).
-
-**Example:**
-
-```yml
-sds:
-  name: Video Stream - RGB888
-  description: RGB888 video frames from camera
-  sample-frequency: 24
-  content:
-    - image:
-        pixel_format: RGB888
-        width: 1280
-        height: 720
-        stride_bytes: 3840   # 3 bytes per pixel
-```
+See [SDS YAML Files](yaml.md) for the supported files, properties, and
+examples.
 
 ## Code Example
 
@@ -403,7 +226,7 @@ The size of the data stream buffer depends on several factors such as:
 - the communication interface technology that may impose specific buffer size requirements to maximize data transfer rates.
 - the frequency of the algorithm execution. Fast execution speeds may require a larger buffer.
 
-As a guideline, the buffer size should be at least **(2 × block size) + 2 KB**.  
+As a guideline, the buffer size should be at least **(2 × block size) + 2 KB**.
 The minimum recommended buffer size is **4 KB**.
 
 ## SDSIO-Server Protocols

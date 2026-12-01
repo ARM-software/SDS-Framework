@@ -4,18 +4,77 @@
 <!-- markdownlint-disable MD036 -->
 <!-- markdownlint-disable MD024 -->
 
-The SDS-Framework pack includes in the folder `utilities` several utilities that are implemented in Python.
-Install **Python** and the packages listed in the file `utilities/requirements.txt` to run these utilities:
+The SDS-Framework provides the following utilities as standalone executables
+and as Python source files in the `utilities` folder:
 
-- [**SDSIO Control File `*.sdsio.yml`:**](#sdsio-control-file-sdsioyml) configures the SDSIO-Server or the FVP VSI3 simulation interface.
 - [**SDSIO-Server:**](#sdsio-server) enables recording and playback of SDS data files via USB, socket (TCP/IP) or serial (UART) connection.
 - [**SDS-View:**](#sds-view) graphical data viewer for SDS data files.
 - [**SDS-Convert:**](#sds-convert) converts SDS data files into CSV, Qeexo V2 CSV, or WAV format.
 - [**SDS-Check:**](#sds-check) checks SDS data files for correctness and consistency.
 
+SDSIO-Server, the FVP VSI3 simulation interface, and the VS Code CMSIS SDS
+extension are configured using an
+[SDSIO configuration file](yaml.md#sdsio-configuration-file-sdsioyml).
+
 ## Setup
 
-Perform the following steps to setup the Python environment for using the SDS utilities.
+### Standalone executables
+
+The VS Code CMSIS SDS extension bundles the SDS utilities. No separate
+installation or Arm Tools Environment configuration is required when using
+the extension.
+
+For CI environments, the standalone utilities are distributed as SDS-Toolbox
+through the
+[Arm Tools Artifactory](https://artifacts.tools.arm.com/cmsis-sds-toolbox/).
+Add the Arm artifact registry and SDS-Toolbox requirement explicitly to the
+workspace `vcpkg-configuration.json`:
+
+```json
+{
+  "registries": [
+    {
+      "name": "arm",
+      "kind": "artifact",
+      "location": "https://artifacts.tools.arm.com/vcpkg-registry"
+    }
+  ],
+  "requires": {
+    "arm:tools/arm/sds-toolbox": "^3.2.0"
+  }
+}
+```
+
+In a GitHub Actions workflow, use the
+[CMSIS Actions vcpkg action](https://github.com/ARM-software/cmsis-actions/tree/main#action-vcpkg)
+to install and activate the tools:
+
+```yml
+- name: Setup SDS tools
+  uses: ARM-software/cmsis-actions/vcpkg@v1
+  with:
+    config: ./vcpkg-configuration.json
+```
+
+The action preserves the activated environment for subsequent workflow steps
+and adds `sdsio-server`, `sds-convert`, and `sds-check` to `PATH`; Windows uses
+the corresponding `.exe` filenames.
+
+Run a standalone utility directly, for example:
+
+```bash
+sds-convert csv -i Gyroscope.0.sds -o Gyroscope.csv -y Gyroscope.sds.yml
+```
+
+Python and the packages in `utilities/requirements.txt` are not required when
+using the standalone executables. In the command examples below, replace a
+source invocation such as `python sds-convert.py` with `sds-convert` when using
+an executable.
+
+### Python sources
+
+Perform the following steps to set up the Python environment for running the
+utilities from their source files.
 
 - [Install Python](https://www.python.org/downloads/) or verify the version with:
 
@@ -26,14 +85,16 @@ Perform the following steps to setup the Python environment for using the SDS ut
 - Navigate to the folder `SDS/<version>/utilities` and install the required Python packages with `pip`:
 
 ```bash
->cd %CMSIS_PACK_ROOT%/ARM/SDS/3.1.0/utilities
+>cd %CMSIS_PACK_ROOT%/ARM/SDS/3.2.0/utilities
 >pip install -r requirements.txt
 ```
 
-- Add to the system **Path** environment variable the path to the `%CMSIS_PACK_ROOT%/ARM/SDS/3.1.0/utilities` folder.
+- Add to the system **Path** environment variable the path to the `%CMSIS_PACK_ROOT%/ARM/SDS/3.2.0/utilities` folder.
 
 !!! Note
     - `%CMSIS_PACK_ROOT%` is just a placeholder for the Pack location on your local PC. The **Path** variable must be extended by the absolute path to the `utilities` folder.
+    - AI agents and project generators should copy the required Python scripts into a project-local directory.
+      They must not use an Pack installation path to a fixed SDS Pack version, as version may change or the pack may not be installed in the CI environment.
 
 ### Windows
 
@@ -42,185 +103,36 @@ Perform the following steps to setup the Python environment for using the SDS ut
 !!! Tip
     - When the **Path** environment variable is configured, you may simply start the utilities by using its name. For example, entering `>sdsio-server` starts the utility.
 
-## SDSIO Control File: `*.sdsio.yml`
+## Time and frequency handling
 
-The SDSIO control file `*.sdsio.yml` configures:
+Timeslots are integer values that represent time ticks. The following table explains how the utilities convert this values into time.
 
-- For the [SDSIO-Server](#sdsio-server), the interface, workdir and steps for playback mode.
-- For the [FVP simulation models (VSI3)](sdsio.md#layer-sdsio_fvp), the interface, workdir, and steps for playback.
-- For the [SDS extension for VS Code](https://marketplace.visualstudio.com/items?itemName=Arm.cmsis-sds), it configures the SDSIO-Server and the user interface.
+Utility or mode                  | Frequency behavior
+:--------------------------------|:-------------------------------
+SDS-View                         | Uses `sample-frequency` when present. Otherwise, it derives the data rate from block timeslots using `tick-frequency`, which defaults to 1000 Hz.
+SDS-Convert `csv`                | Converts block timeslots to seconds using `tick-frequency`, which defaults to 1000 Hz. When present, `sample-frequency` identifies temporal records within a block.
+SDS-Convert `audio_wav`          | Requires `sample-frequency` and uses it as the WAV sample rate. It does not use `tick-frequency`.
+SDS-Convert `video`              | Requires `sample-frequency` and uses it as the video frame rate. It does not use `tick-frequency`.
+SDS-Convert `qeexo_v2_csv`       | Currently treats timeslots as milliseconds and assumes a 1000 Hz tick frequency; it does not read `tick-frequency` from metadata.
+SDS-Check                        | Uses the `--tick-rate` command-line value when reporting time intervals; the default is 1000 Hz. It does not read an SDS metadata file.
+SDSIO-Server                     | Transfers stored timeslot values without converting them to time units.
 
-### `sdsio:`
-
-`sdsio:`                                                    |              | Content
-:-----------------------------------------------------------|:-------------|:------------------------------------
-&nbsp;&nbsp;&nbsp; [`interface:`](#interface)               |   Optional   | SDSIO-Server only: specifies the interface used to connect to the target firmware (default: `usb`).
-&nbsp;&nbsp;&nbsp; `workdir:`                               |   Optional   | Directory containing `*.sds` files (default: current working directory). Relative paths are interpreted relative to the location of the `*.sdsio.yml` file. In AVH FVP simulations, the `*.sdsio.yml` file must reside in the simulator working directory.
-&nbsp;&nbsp;&nbsp; `write-flush-records:`                   |   Optional   | Force recorded SDS data to disk after this many records (`0` = after every record; default: disabled). The SDSIO-Server `--write-flush-records` command-line option overrides this setting.
-&nbsp;&nbsp;&nbsp; `metadir:`                               |   Optional   | Directory for metadata files (default: `workdir`). This key is used by the [SDS extension for VS Code](https://marketplace.visualstudio.com/items?itemName=Arm.cmsis-sds).
-&nbsp;&nbsp;&nbsp; [`streams:`](#streams)                   |   Optional   | Data stream information used by the [SDS extension for VS Code](https://marketplace.visualstudio.com/items?itemName=Arm.cmsis-sds).
-&nbsp;&nbsp;&nbsp; [`play:`](#play)                         |   Optional   | Playback step list that defines how `*.sds` files are played back (used in playback mode).
-&nbsp;&nbsp;&nbsp; [`flag-info:`](#flag-info)               |   Optional   | Human readable labels for user flags. This key is currently not used by SDSIO-Server or the VSI3 simulation interface.
-
-### `interface:`
-
-!!! Note
-    - The `interface:` settings are used by SDSIO-Server. The AVH FVP VSI3 simulation interface ignores `interface:`.
-
-`interface:`                                                |              | Content
-:-----------------------------------------------------------|:-------------|:------------------------------------
-&nbsp;&nbsp;&nbsp; [`usb:`](#usb)                           |   Optional   | Configure USB bulk interface.
-&nbsp;&nbsp;&nbsp; [`serial:`](#serial)                     |   Optional   | Configure serial (UART) interface.
-&nbsp;&nbsp;&nbsp; [`socket:`](#socket)                     |   Optional   | Configure TCP socket interface.
-
-#### `usb:`
-
-`usb:`                                                      |              | Content
-:-----------------------------------------------------------|:-------------|:------------------------------------
-&nbsp;&nbsp;&nbsp; `high_priority:`                         |   Optional   | SDSIO-Server only: increase process priority (default: `false`).
-
-**Example:**
-
-```yml
-sdsio:
-  interface:
-    usb:                # configure for USB interface
-```
-
-#### `serial:`
-
-`serial:`                                                   |              | Content
-:-----------------------------------------------------------|:-------------|:------------------------------------
-&nbsp;&nbsp;&nbsp; `port:`                                  | **Required** | Port name (examples: `COM3`, `ttyS0`, `ttyUSB1`, ...).
-&nbsp;&nbsp;&nbsp; `baudrate:`                              |   Optional   | Baudrate (default: `115200`).
-&nbsp;&nbsp;&nbsp; `parity:`                                |   Optional   | Parity bit: `none`, `even`, `odd`, `mark`, `space` (default: `none`).
-&nbsp;&nbsp;&nbsp; `stopbits:`                              |   Optional   | Stop bits: `1`, `1.5`, `2` (default: `1`).
-
-**Example:**
-
-```yml
-sdsio:
-  interface:
-    serial:             # configure for Serial interface with baudrate 230400 bps.
-      baudrate: 230400
-```
-
-#### `socket:`
-
-`socket:`                                                   |              | Content
-:-----------------------------------------------------------|:-------------|:------------------------------------
-&nbsp;&nbsp;&nbsp; `ipaddr:`                                |   Optional   | IPv4 address to bind to in listen mode, or host address when using `connect:` (example: `192.168.0.100`); default for `connect:` is localhost `127.0.0.1`.
-&nbsp;&nbsp;&nbsp; `netif:`                                 |   Optional   | Network interface name (example: `eth0`); cannot be used with `ipaddr`.
-&nbsp;&nbsp;&nbsp; `port:`                                  |   Optional   | TCP port number (default: `5050`).
-&nbsp;&nbsp;&nbsp; `connect:`                               |   Optional   | When present, connect to `ipaddr` instead of listening; optional value is a message sent to the host when the connection is established (default: none).
-&nbsp;&nbsp;&nbsp; `connect-time:`                          |   Optional   | Duration in milliseconds to discard incoming data after the connection is established (default: `50`).
-
-!!! Note
-    - The `ipaddr:` and `netif:` options are mutually exclusive.
-    - `connect:` requires `ipaddr:` and cannot be used with `netif:`.
-    - `netif:` cannot be used in combination with `connect:`.
-
-**Example:**
-
-Configure for Network interface.
-
-```yml
-sdsio:
-  interface:
-    socket:             # configure for Network interface with default port
-```
-
-Configure for RTT interface via J-Link debug adapter.
-
-```yml
-sdsio:
-  interface:
-    socket:             # configure for RTT interface
-      connect: "$$SEGGER_TELNET_ConfigStr=RTTCh;1$$"
-      port: 19021
-```
-
-### `streams:`
-
-The `streams:` node provides additional information about the SDS data streams to the [SDS extension for VS Code](https://marketplace.visualstudio.com/items?itemName=Arm.cmsis-sds). It provides the context between the data streams and the display format.
-
-`streams:`                                                  |              | Content
-:-----------------------------------------------------------|:-------------|:------------------------------------
-`- name:`                                                   | **Required** | Name of the data stream.
-&nbsp;&nbsp;&nbsp; `view:`                                  |   Optional   | Format of the data stream for the viewer (signal, wav, image, heatmap, csv, csv2)
-
-### `play:`
-
-The `play:` node specifies one or more playback steps.
-Each playback step defines the list of labels to play back for each opened SDS stream.
-Playback steps are numbered from `0` in the order in which they appear in the `play:` list.
-
-For one playback step, all files of the `labels:` list are concatenated and appear as one data stream for the firmware.
-A pause (where the data stream needs to be closed and opened again by the firmware) is created with another `- step:` section.
-
-`play:`                                                     |              | Content
-:-----------------------------------------------------------|:-------------|:------------------------------------
-`- step:`                                                   |   Optional   | Descriptive text for the playback step.
-&nbsp;&nbsp;&nbsp; `recdir:`                                |   Optional   | Recording directory for generated `*.p.sds` files during playback; relative paths are relative to `workdir:`.
-&nbsp;&nbsp;&nbsp; `setflags:`                              |   Optional   | Set user flags (bitmask); example: `0x01`.
-&nbsp;&nbsp;&nbsp; `clearflags:`                            |   Optional   | Clear user flags (bitmask); example: `0x01`.
-&nbsp;&nbsp;&nbsp; `labels:`                                |   Optional   | List of label names that define the playback sequence.
-
-**Example:**
-
-```yml
-sdsio:
-  interface:
-    usb:
-  workdir: ./algorithm/SDS Recordings
-  metadir: ./algorithm/SDS Recordings
-
-  play:             # Playback script
-    - step: "Playback: ML_In.0"
-      labels: [ 0 ]
-    - step: "Playback: ML_In.rock.1.sds + ML_In.rock.2.sds + ML_In.rock.3.sds"
-      setflags: 0x02
-      clearflags: 0x01
-      labels: 
-        - rock.1
-        - rock.2
-        - rock.3
-```
-
-### `flag-info:`
-
-The `flag-info:` node provides human readable labels for the user flags 0..7.
-This information is currently not used by SDSIO-Server; it is intended for UI tooling.
-
-`flag-info:`                                                |              | Content
-:-----------------------------------------------------------|:-------------|:------------------------------------
-`- <flag-bit>:`                                             | **Required** | Maps the user flag bit position `0..23` to a human readable label.
-
-**Example:**
-
-```yml
-sdsio:
-  flag-info:
-    - 0: Skip Algorithm A
-    - 1: Inject fault condition
-    - 7: Reserved
-```
 
 ## SDSIO-Server
 
-The Python utility [**SDSIO-Server**](https://github.com/ARM-software/SDS-Framework/tree/main/utilities) enables recording and playback of SDS data files via USB, socket (TCP/IP) or serial (UART) connection.
+The [**SDSIO-Server**](https://github.com/ARM-software/SDS-Framework/tree/main/utilities) utility enables recording and playback of SDS data files via USB, socket (TCP/IP) or serial (UART) connection.
 It communicates with the target using a [SDSIO-Client interface](https://github.com/ARM-software/SDS-Framework/tree/main/sds/sdsio/client). Refer to the following sections for using the different client interfaces:
 
 - [USB](sdsio.md#using-usb-interface) for communication via USB using MDK-Middleware.
 - [RTT](sdsio.md#using-rtt-interface) for communication via the RTT interface of a debug adapter (J-Link or pyOCD).
 - [Network](sdsio.md#using-network-interface) for TCP/IP communication via IoT Socket using MDK-Middleware, LwIP, or CMSIS-Driver WiFi.
 
-SDS data streams are stored in file that use the format `<stream-name>.<label>[.p].sds`. See [Filenames](theory.md#filenames) for details. The contents of SDS data files are described by the [YAML metadata](https://github.com/ARM-software/SDS-Framework/tree/main/schema) file that use the format `<stream-name>.sds.yml`.
+SDS data streams are stored in files that use the format `<stream-name>.<label>[.p].sds`. See [Filenames](theory.md#filenames) for details. Their contents are described by a [`<stream-name>.sds.yml` metadata file](yaml.md#sds-metadata-format).
 
 ### Usage
 
-- [Setup](#setup) the Python environment.
-- Configure via a YAML control file (`-c *.sdsio.yml`) or specify the interface directly on the command line.
+- Complete the [setup](#setup) for either a standalone executable or the Python sources.
+- Configure via an SDSIO configuration file (`-c *.sdsio.yml`) or specify the interface directly on the command line.
 - Terminate the server by pressing `Ctrl+C` or the `X` key in the server application window.
 
 ```txt
@@ -269,11 +181,11 @@ X/x | Terminate server
 A-H | Set user flags 0-7
 a-h | Clear user flags 0-7
 
-#### SDSIO Control File
+#### SDSIO Configuration File
 
-It is recommended to use a [SDSIO control file (`*.sdsio.yml`)](#sdsio-control-file-sdsioyml) that configures project parameters such as interface, workdir and steps for playback mode. With command line options the parameters of the `*.sdsio.yml` file can be overwritten.  It is also possible to use additional [general options](#using-general-options).
+It is recommended to use an [SDSIO configuration file (`*.sdsio.yml`)](yaml.md#sdsio-configuration-file-sdsioyml) that configures parameters such as interface, workdir, and playback steps. Command-line options can override parameters in the `*.sdsio.yml` file. It is also possible to use additional [general options](#using-general-options).
 
-Start SDSIO-Server using a control file:
+Start SDSIO-Server using an SDSIO configuration file:
 
 ```bash
 python sdsio-server.py -c myproject.sdsio.yml
@@ -415,6 +327,16 @@ Start SDSIO-Server, forcing SDS file write flushes to disk after each new record
 python sdsio-server.py usb --write-flush-records 0
 ```
 
+#### Troubleshooting
+
+The SDSIO-Server uses a local IP port specified by `--mon-port`. If another process already uses that port, SDSIO-Server reports:
+
+```text
+Error: Failed to start monitor server on port 6060: <operating-system error>
+```
+
+Restart SDSIO-Server with an unused `--mon-port` value and the [VS Code CMSIS SDS extension](https://marketplace.visualstudio.com/items?itemName=Arm.cmsis-sds) to use the same monitor port.
+
 !!! Note
     - For more reliable operation at higher data transfer rates, it is recommended to enable the `--high-priority` general option. This increases the thread priority of the SDSIO-Server process.
     - When using `--high-priority`, elevated privileges are required depending on your operating system:
@@ -470,8 +392,13 @@ See also:
 
 ## SDS-View
 
-The Python utility [**SDS-View**](https://github.com/ARM-software/SDS-Framework/tree/main/utilities) generates a time-based plot
-from data recorded in SDS files (`<stream-name>.<label>.sds`) using the metadata provided in [`<stream-name>.sds.yml` metadata file](theory.md#sds-metadata-format).
+!!! Important
+    The SDS-View utility is deprecated and will be discontinued. Use the
+    [VS Code CMSIS SDS extension](https://marketplace.visualstudio.com/items?itemName=Arm.cmsis-sds)
+    to inspect and correlate SDS data streams.
+
+The [**SDS-View**](https://github.com/ARM-software/SDS-Framework/tree/main/utilities) utility generates a time-based plot
+from data recorded in SDS files (`<stream-name>.<label>.sds`) using the metadata provided in [`<stream-name>.sds.yml` metadata file](yaml.md#sds-metadata-format).
 
 The horizontal time scale is derived from the number of data points in a recording and `sample-frequency:` provided in the metadata description.
 All plots from a single recording are displayed on the same figure (shared vertical scale).
@@ -479,12 +406,13 @@ All plots from a single recording are displayed on the same figure (shared verti
 If there are 3 values described in the metadata file, an optional 3D view may be displayed.
 
 !!! Note
-    - SDS-View supports `value/type` and `audio` content with a `bit-depth` of `8, 16, or 32`, `channels: 1`, and `format: pcm`, as specified in the [`<stream-name>.sds.yml` metadata file](theory.md#sds-metadata-format)
-    - SDS-View requires all `values` defined in the [`<stream-name>.sds.yml` metadata file](theory.md#sds-metadata-format) to have the same data type (e.g., float, uint32_t, or uint16_t).
+    - SDS-View supports `value/type` and `audio` content with a `bit-depth` of `8, 16, or 32`, `channels: 1`, and `format: pcm`, as specified in the [`<stream-name>.sds.yml` metadata file](yaml.md#sds-metadata-format)
+    - SDS-View requires all `values` defined in the [`<stream-name>.sds.yml` metadata file](yaml.md#sds-metadata-format) to have the same data type (e.g., float, uint32_t, or uint16_t).
+    - A data block with size=0 indicates that an algorithm did not produce any output for the corresponding timeslot, for example when an object detection algorithm detected no objects.
 
 ### Usage
 
-- [Setup](#setup) the Python environment.
+- Complete the [setup](#setup) for either a standalone executable or the Python sources.
 - Invoke the tool as explained below.
 
 ```txt
@@ -518,12 +446,22 @@ python sds-view.py -i test/Gyroscope.0.sds -y test/Gyroscope.sds.yml
 
 ## SDS-Convert
 
-The Python utility [**SDS-Convert**](https://github.com/ARM-software/SDS-Framework/tree/main/utilities) converts SDS files into the
+The [**SDS-Convert**](https://github.com/ARM-software/SDS-Framework/tree/main/utilities) utility converts SDS files into the
 selected output format based on the descriptions provided in the metadata (YAML) files.
+
+The following table summarizes the available conversion modes and supported
+stream types:
+
+Mode                                  | Input format  | Output format | Stream type | Direction
+:-------------------------------------|:--------------|:--------------|:------------|:---------
+[`audio_wav`](#audio-wav)             | SDS           | WAV           | [Audio](yaml.md#audio-data-stream) | SDS export
+[`csv`](#csv)                         | SDS           | CSV           | [Value list](yaml.md#value-list-data-stream) | SDS export
+[`qeexo_v2_csv`](#qeexo-v2-csv)       | SDS or Qeexo V2 CSV | Qeexo V2 CSV or SDS | [Value list](yaml.md#value-list-data-stream) | Bidirectional
+[`video`](#video)                     | SDS           | MP4 (H.264)   | [Image](yaml.md#image-data-stream) | SDS export
 
 ### Usage
 
-- [Setup](#setup) the Python environment.
+- Complete the [setup](#setup) for either a standalone executable or the Python sources.
 - Depending on the required format, use the tool as shown below.
 
 #### Audio WAV
@@ -553,6 +491,7 @@ required:
 
 !!! Note
     - The tool expects the SDS file to contain strictly audio data; no header markers or custom formatting.
+    - A audio block with size=0 is not represented in the output file.
 
 **Example of metadata yml file for mono microphone:**
 
@@ -591,6 +530,23 @@ python sds-convert.py audio_wav -i Microphone.0.sds -o microphone.wav -y Microph
 #### CSV
 
 The `csv` mode converts SDS file (`.sds`) containing sensor data into a human-readable CSV file (`.csv`).
+
+One SDS data block can contain multiple content records. Their interpretation
+depends on `sample-frequency` in the metadata:
+
+- When `sample-frequency` is present, the records are temporal samples. The
+  converter writes one CSV row per sample and derives its time within the data
+  block from the sample rate.
+- When `sample-frequency` is omitted, the records are a result collection, such
+  as the objects produced by one inference. All records share the data-block
+  timeslot and are written in one CSV row. Repeated value columns use an index
+  suffix such as `class_id_0`, `confidence_0`, `class_id_1`, and
+  `confidence_1`.
+
+The second form preserves the fact that all results were produced by the same
+operation instead of assigning a different timeslot to every record.
+
+For data block with size=0, the CSV output preserves the block timeslot and outputs empty value columns.
 
 Timeslots are represented in floating-point format, in seconds. Using the `--normalize` parameter causes
 all timeslots in the input file to be offset so that the first timeslot starts at `0`.
@@ -754,6 +710,9 @@ The `video` mode converts an SDS file (`.sds`) containing video frames into a st
 Video frame format must be specified in the YAML metadata file (`.yml`), where pixel format,
 resolution and frame stride shall be properly specified.
 
+A image block with size=0 has no frame to encode. The converter reports a frame size mismatch and skips that block.
+timeslot.
+
 ```txt
 usage: sds-convert.py video [-h]
                             -i <input_file>
@@ -796,11 +755,15 @@ python sds-convert.py video -i Camera.0.sds -o Camera.mp4 -y Camera.sds.yml
 ```
 
 !!! Note
-    - [Theory of Operation - Image Metadata Format](theory.md#image-data-stream) contains more information about the supported video formats.
+    - [SDS YAML Files - Image data stream](yaml.md#image-data-stream) contains more information about the supported video formats.
 
 ## SDS-Check
 
-The Python utility [**SDS-Check**](https://github.com/ARM-software/SDS-Framework/tree/main/utilities) checks SDS files for correctness and consistency.
+The [**SDS-Check**](https://github.com/ARM-software/SDS-Framework/tree/main/utilities) utility checks SDS files for correctness and consistency.
+
+A data block with size=0 is a valid record. SDS-Check includes its 8-byte record
+header in the file-size consistency check and includes the block in record and
+timeslot checks.
 
 The following checks are performed:
 
@@ -812,7 +775,7 @@ The following checks are performed:
 
 ### Usage
 
-- [Setup](#setup) the Python environment.
+- Complete the [setup](#setup) for either a standalone executable or the Python sources.
 - Invoke the tool as explained below.
 
 ```txt

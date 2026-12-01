@@ -17,9 +17,7 @@ sdsio:
   # Data stream information used by VS Code extension
   streams:
     - name: Test_In
-      view: signal
     - name: Test_Out
-      view: signal
   
   # Human readable labels for sdsFlag bits use by VS Code extension
   flag-info:

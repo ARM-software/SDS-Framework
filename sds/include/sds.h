@@ -104,7 +104,7 @@ int32_t sdsClose (sdsId_t id);
   \param[in]   timeslot       timeslot
   \param[in]   buf            pointer to the data block buffer to be written; may be NULL when buf_size is 0
   \param[in]   buf_size       size of the data block buffer in bytes
-  \return      number of bytes successfully written or
+  \return      number of bytes successfully written (0 for a valid zero-length data block) or
                a negative value on error (see \ref SDS_Return_Codes)
 */
 int32_t sdsWrite (sdsId_t id, uint32_t timeslot, const void *buf, uint32_t buf_size);
@@ -116,7 +116,7 @@ int32_t sdsWrite (sdsId_t id, uint32_t timeslot, const void *buf, uint32_t buf_s
   \param[out]  timeslot       pointer to buffer for a timeslot value
   \param[out]  buf            pointer to the data block buffer to be read; may be NULL when buf_size is 0
   \param[in]   buf_size       size of the data block buffer in bytes
-  \return      number of bytes successfully read, or
+  \return      number of bytes successfully read (0 for a valid zero-length data block), or
                a negative value on error or SDS_EOS (see \ref SDS_Return_Codes)
 */
 int32_t sdsRead (sdsId_t id, uint32_t *timeslot, void *buf, uint32_t buf_size);
@@ -125,7 +125,7 @@ int32_t sdsRead (sdsId_t id, uint32_t *timeslot, void *buf, uint32_t buf_size);
   \fn          int32_t sdsGetSize (sdsId_t id)
   \brief       Get data block size from an SDS stream opened in read mode.
   \param[in]   id             \ref sdsId_t handle to stream
-  \return      number of bytes in next available data block, or
+  \return      number of bytes in next available data block (0 for a valid zero-length data block), or
                a negative value on error or SDS_EOS (see \ref SDS_Return_Codes)
 */
 int32_t sdsGetSize (sdsId_t id);

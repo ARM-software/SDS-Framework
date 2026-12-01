@@ -6,10 +6,11 @@ edit_uri: ./edit/main/documentation
 nav:
     - Home: index.md
     - Overview: overview.md
-    - SDS Template Application: template.md
-    - SDSIO Interface: sdsio.md
-    - Utilities: utilities.md
     - Theory of Operation: theory.md
+    - SDS YAML Files: yaml.md
+    - SDSIO Interface: sdsio.md
+    - SDS Template Application: template.md
+    - Utilities: utilities.md
     - API Modules: SDS_API/modules.md
 
 plugins:

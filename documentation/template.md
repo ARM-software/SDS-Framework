@@ -23,11 +23,36 @@ With a custom SDSIO interface, alternative I/O configurations are possible.
 
 ## SDS Template Structure
 
-The structure of the SDS template application is shown below. Two projects let you choose between a data communication test and a user algorithm test. Three target types are available, allowing the test application to be deployed either on hardware (an evaluation board) or on one of two AVH FVP simulation models.
+The structure of the SDS template application is shown below. Two projects let
+you choose between a data communication test and a user algorithm test. The
+provided solution defines two target types for AVH FVP simulation models.
 
 A standard board layer, provided by several BSPs, implements the hardware interface. For communication, the SDSIO layer uses the MDK-Middleware or (for the AVH FVP target) a virtual simulation interface (VSI).
 
 ![SDS Template Structure](images/Template_Structure.png)
+
+### Supported FVP targets
+
+The `template/SDS.csolution.yml` file defines and tests the following target
+types:
+
+Target type   | FVP model                         | Processor and accelerator     | Board layer                            | FVP configuration
+:-------------|:----------------------------------|:------------------------------|:---------------------------------------|:-----------------------------
+`SSE-300-U55` | `FVP_Corstone_SSE-300_Ethos-U55` | Cortex-M55, Ethos-U55-256     | `Board/Corstone-300/Board-U55.clayer.yml` | `Board/Corstone-300/fvp_config_u55.txt`
+`SSE-320-U85` | `FVP_Corstone_SSE-320`            | Cortex-M85, Ethos-U85-256     | `Board/Corstone-320/Board-U85.clayer.yml` | `Board/Corstone-320/fvp_config.txt`
+
+For setup and configuration of Ethos-U enabled simulation models, refer to
+[Configure an FVP with Ethos-U](https://arm-software.github.io/CMSIS-Ethos-U/latest/integration/fvp-ethos-setup.html).
+
+The supplied Corstone-300 and Corstone-320 board directories also contain
+board layers and FVP configurations for other accelerator selections. These
+are reusable configurations, but they are not separate target types in the
+provided `SDS.csolution.yml` file.
+
+For vanilla Cortex-M simulation targets, refer to the
+[Arm Virtual Hardware models](https://arm-software.github.io/AVH/main/simulation/html/index.html).
+Add the required model as a target type by following
+[Compile for Custom Hardware](#compile-for-custom-hardware).
 
 The `Debug` and `Release` build types differ only in the optimization level and the amount of debug information printed.
 Both build types support recording and playback, controlled via `sdsFlags`. The `sdsFlags` value can be modified by the SDS application (using the function `sdsFlagsModify`) or by the SDSIO-Server, making it easy to switch between Record Mode and Playback Mode.
@@ -128,7 +153,8 @@ After the *csolution project* loads, VS Code displays a dialog where you can sel
 
 #### Build the Template Application
 
-The SDS template application contains three targets (an evaluation board and two AVH FVP simulation models) and two projects:
+The provided SDS template solution contains two AVH FVP targets and two
+projects:
 
 - **DataTest** is a data communication test between target and SDSIO-Server or file system.
 - **AlgorithmTest** allows you to add the DSP or ML algorithm that should be tested.
@@ -170,7 +196,7 @@ The **DataTest** project validates the communication channel.
 ### Recording/playback on Hardware Target
 
 1. Select the `STM32F746G-DISCO` target with Project `DataTest` and Build Type `Debug` to record/playback SDS data files.
-2. Configure the file `datatest.sdsio.yml` for your selected [communication interface](utilities.md#interface).
+2. Configure the file `datatest.sdsio.yml` for your selected [communication interface](yaml.md#interface).
 3. Start the [SDSIO-Server](utilities.md#sdsio-server) with `python sdsio-server.py -c datatest.sdsio.yml`.
 4. Build and Run the application.
 5. Use [SDS-Check](utilities.md#sds-check) to verify correctness of the recording.
@@ -221,7 +247,7 @@ The **DataTest** project uses a fixed algorithm to verify the communication inte
 By default, the Template application includes a `datatest.sdsio.yml` configuration file that specifies playback of the `Test_In.0.sds` file,
 while new output recordings are stored in the `Test_Out.0.p.sds` file.
 
-Refer to [SDSIO control file: `sdsio.yml`](utilities.md#sdsio-control-file-sdsioyml) for more information and configuration of playback files using the [`play:`](utilities.md#play) node.
+Refer to the [SDSIO configuration file](yaml.md#sdsio-configuration-file-sdsioyml) for more information and configuration of playback files using the [`play:`](yaml.md#play) node.
 
 To verify correctness of the recording using the SDS-Check utility, use the following command:
 

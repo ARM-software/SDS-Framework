@@ -1,17 +1,17 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "SDSIO Control File Schema",
-  "description": "Schema for SDSIO control files",
+  "title": "SDSIO Configuration File Schema",
+  "description": "Schema for SDSIO configuration files",
   "type": "object",
   "version" : "3.1.0",
   "required": ["sdsio"],
   "properties": {
     "sdsio": {
       "type": "object",
-      "description": "SDSIO control file configuration",
+      "description": "SDSIO configuration",
       "properties": {
         "interface": {
-          "title": "interface:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/utilities.html#interface",
+          "title": "interface:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#interface",
           "type": "object",
           "description": "Interface configuration for SDSIO-Server",
           "properties": {
@@ -123,9 +123,9 @@
           "minimum": 0
         },
         "streams": {
-          "title": "streams:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/utilities.html#streams",
+          "title": "streams:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#streams",
           "type": "array",
-          "description": "Data stream information used by the SDS extension for VS Code",
+          "description": "Data stream information used by the VS Code CMSIS SDS extension",
           "items": {
             "type": "object",
             "required": ["name"],
@@ -134,10 +134,19 @@
                 "type": "string",
                 "description": "Name of the data stream (required)"
               },
-              "view": {
+              "display": {
                 "type": "string",
-                "description": "Format of the data stream for the viewer",
-                "enum": ["signal", "wav", "image", "heatmap", "csv", "csv2"]
+                "description": "Viewer display override; omitted means the stream is shown",
+                "enum": ["hide"]
+              },
+              "hide-values": {
+                "type": "array",
+                "description": "Value names excluded from graphical display; omitted or empty means all values are shown",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
               }
             },
             "additionalProperties": false
