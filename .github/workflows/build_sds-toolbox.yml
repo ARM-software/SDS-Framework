@@ -40,7 +40,7 @@ jobs:
     env:
       PACKAGE_DIR: sds-toolbox-${{ matrix.target.platform }}
       PYINSTALLER_ARGS: ${{ matrix.target.pyinstaller_args }}
-      UTILITIES: sds-check sds-convert sds-view sdsio-server
+      UTILITIES: sds-check sds-convert sdsio-server
       BUILD_UTILITY: &build-utility |
         build_dir="$RUNNER_TEMP/sds-build-$UTILITY"
         python -m venv "$build_dir/venv"
@@ -82,13 +82,6 @@ jobs:
             env:
               UTILITY: sds-convert
               REQUIREMENTS: numpy pandas pyyaml opencv-python-headless
-            run: *build-utility
-
-          - name: Build sds-view
-            env:
-              UTILITY: sds-view
-              REQUIREMENTS: matplotlib numpy pyyaml
-              EXTRA_ARGS: --hidden-import=matplotlib.backends.backend_tkagg --hidden-import=PIL._tkinter_finder
             run: *build-utility
 
           - name: Build sdsio-server
