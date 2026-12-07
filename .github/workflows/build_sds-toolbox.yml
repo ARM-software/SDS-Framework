@@ -40,7 +40,7 @@ jobs:
     env:
       PACKAGE_DIR: sds-toolbox-${{ matrix.target.platform }}
       PYINSTALLER_ARGS: ${{ matrix.target.pyinstaller_args }}
-      UTILITIES: sds-check sds-convert sds-view sdsio-server
+      UTILITIES: sds-check sds-convert sdsio-server
       BUILD_UTILITY: &build-utility |
         build_dir="$RUNNER_TEMP/sds-build-$UTILITY"
         python -m venv "$build_dir/venv"
