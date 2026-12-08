@@ -22,7 +22,7 @@ import struct
 import argparse
 import os.path
 
-SDS_CHECK_VERSION = "3.1.0"
+SDS_CHECK_VERSION = "3.2.0"
 
 info = {}
 

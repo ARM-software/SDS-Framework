@@ -40,7 +40,7 @@ else:
     import termios
     import tty
 
-SDSIO_SERVER_VERSION = "3.1.5"
+SDSIO_SERVER_VERSION = "3.2.0"
 
 class StreamInfo(NamedTuple):
     name: str = None

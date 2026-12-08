@@ -14,17 +14,33 @@
 
   <releases>
     <release version="3.2.0-dev">
-      Active development ...
-      SDSIO-Server:
-      - Fixed monitor flag updates blocked by playback selection
+      SDS-Framework:
+      - Added support for reading and writing zero-length data blocks
+      - Added support for data tags and class mappings
+      - Extended the SDS metadata schema to support structured variable-length records
+      - Improved the documentation
+      SDSIO-Server v3.2.0:
+      - Added a keyboard command Q/q to display the current SDS flag values
       - Improved automatic playback control and termination
-      - Added Q/q keyboard command to display current value of SDS flags
+      - Fixed an issue that prevented monitor flags from updating during playback selection
       - Fixed handling of monitor port conflicts
-      SDSIO-VSI:
-      - Synchronized playback control with SDSIO-Server
-      SDS-Convert:
+      SDSIO-VSI v3.2.0:
+      - Improved automatic playback control and termination
+      Template:
+      - Updated board layers
+      - Updated ResetAlgorithm handling
+      - Updated example recordings
+      SDS-Check v3.2.0:
+      - Added version information
+      SDS-Convert v3.2.0:
+      - Added version information
+      - Added support for zero-length data blocks
       - Fixed handling of result collection records
       - Fixed tick-frequency support
+      SDS-View v3.2.0:
+      - Added version information
+      - Added support for zero-length data blocks
+      - Fixed audio data visualization
     </release>
   </releases>
 

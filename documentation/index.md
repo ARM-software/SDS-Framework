@@ -20,7 +20,7 @@ This user's guide assumes basic knowledge about Cortex-M software development. I
 
 Version            | Description
 :------------------|:-------------------------
-3.2.0              | Adds [data tags](yaml.md#sds-data-tag-files), [class mappings](yaml.md#class-definitions), and [structured variable-length records](yaml.md#data-block-header). All [SDS YAML files](yaml.md) consolidated in a dedicated chapter.
+3.2.0              | Adds [data tags](yaml.md#sds-data-tag-files), [class mappings](yaml.md#class-definitions), and [structured variable-length records](yaml.md#data-block-header). The documentation now covers all [SDS YAML files](yaml.md) in a dedicated chapter. This release also includes various improvements and bug fixes.
 3.1.0              | The [SDS metadata format](yaml.md#sds-metadata-format) uses clearer field names, such as `sample-frequency:`, and adds the [`audio:` data stream](yaml.md#audio-data-stream).
 3.0.0              | [Major rework of the SDS-Framework and SDSIO-Server](https://github.com/ARM-software/SDS-Framework/releases/v3.0.0). A single firmware image enables record/play control and user status exchange (using sdsFlags variable). The Monitor interface connects the SDSIO-Server with the [VS Code CMSIS SDS extension](https://marketplace.visualstudio.com/items?itemName=arm.cmsis-sds), which provides an intuitive user interface.
 2.1.0              | [Minor update of the SDS-Framework](https://github.com/ARM-software/SDS-Framework/releases/v2.1.0)

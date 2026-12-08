@@ -3,7 +3,7 @@
   "title": "SDSIO Configuration File Schema",
   "description": "Schema for SDSIO configuration files",
   "type": "object",
-  "version" : "3.1.0",
+  "version" : "3.2.0",
   "required": ["sdsio"],
   "properties": {
     "sdsio": {

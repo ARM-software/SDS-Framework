@@ -24,7 +24,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import yaml
 
-SDS_VIEW_VERSION = "3.1.2"
+SDS_VIEW_VERSION = "3.2.0"
 
 class RecordManager:
     def __init__(self):

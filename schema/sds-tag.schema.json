@@ -4,7 +4,7 @@
   "title": "SDS Data Tags",
   "description": "Labels assigned to data blocks in one or more SDS data streams",
   "type": "object",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "properties": {
     "sds-tag": {
       "title": "sds-tag:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#data-tag-format",

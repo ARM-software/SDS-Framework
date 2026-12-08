@@ -28,7 +28,7 @@ logger = logging.getLogger("sdsio")
 #                  SDSIO server-compatible stream implementation               #
 # ---------------------------------------------------------------------------- #
 
-SDSIO_VSI_VERSION = "3.1.5"
+SDSIO_VSI_VERSION = "3.2.0"
 
 class StreamInfo(NamedTuple):
     name: str = None
