@@ -4,7 +4,7 @@
     "title" : "SDS Metadata",
     "description" : "Metadata description for SDS data file content",
     "type" : "object",
-    "version" : "3.1.0",
+    "version" : "3.2.0",
     "properties" : {
         "sds" : {
             "title" : "sds:\nDocumentation: https://arm-software.github.io/SDS-Framework/main/yaml.html#sds-metadata-format",
