@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <link rel="shortcut icon" href="img/favicon.ico" />
+    <title>Utilities - SDS-Framework</title>
+    <link rel="stylesheet" href="css/theme.css" />
+    <link rel="stylesheet" href="css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="css/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Utilities";
+        var mkdocs_page_input_path = "utilities.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="index.html" class="icon icon-home"> SDS-Framework
+        </a>
+        <div class="version">
+          3.2.0
+        </div><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="./search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="index.html">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="overview.html">Overview</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="theory.html">Theory of Operation</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="yaml.html">SDS YAML Files</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="sdsio.html">SDSIO Interface</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="template.html">SDS Template Application</a>
+                </li>
+              </ul>
+              <ul class="current">
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">Utilities</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#setup">Setup</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#standalone-executables">Standalone executables</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#python-sources">Python sources</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#windows">Windows</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#time-and-frequency-handling">Time and frequency handling</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#sdsio-server">SDSIO-Server</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#usage">Usage</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#sdsio-configuration-file">SDSIO Configuration File</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#usb-mode-command-line">USB Mode (command line)</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#socket-mode-command-line">Socket Mode (command line)</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#serial-mode-command-line">Serial Mode (command line)</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#using-general-options">Using general options</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#troubleshooting">Troubleshooting</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#usage-in-ci-systems">Usage in CI Systems</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#sds-view">SDS-View</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#usage_1">Usage</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#sds-convert">SDS-Convert</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#usage_2">Usage</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#audio-wav">Audio WAV</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#csv">CSV</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#qeexo-v2-csv">Qeexo V2 CSV</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#video">Video</a>
+    </li>
+        </ul>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#sds-check">SDS-Check</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#usage_3">Usage</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#summary-report">Summary Report</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#size-consistency-check">Size consistency check</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#timeslot-consistency-check">Timeslot consistency check</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#jitter-check">Jitter check</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#delta-time-check">Delta time check</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#duplicate-timeslot-check">Duplicate timeslot check</a>
+    </li>
+        </ul>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="SDS_API/modules.html">API Modules</a>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">SDS-Framework</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="index.html" class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">Utilities</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/ARM-software/SDS-Framework/edit/main/documentation/utilities.md" class="icon icon-github"> Edit on GitHub</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="utilities">Utilities</h1>
+<!-- markdownlint-disable MD013 -->
+<!-- markdownlint-disable MD036 -->
+<!-- markdownlint-disable MD024 -->
+
+<p>The SDS-Framework provides the following utilities as standalone executables
+and as Python source files in the <code>utilities</code> folder:</p>
+<ul>
+<li><a href="#sdsio-server"><strong>SDSIO-Server:</strong></a> enables recording and playback of SDS data files via USB, socket (TCP/IP) or serial (UART) connection.</li>
+<li><a href="#sds-view"><strong>SDS-View:</strong></a> graphical data viewer for SDS data files.</li>
+<li><a href="#sds-convert"><strong>SDS-Convert:</strong></a> converts SDS data files into CSV, Qeexo V2 CSV, or WAV format.</li>
+<li><a href="#sds-check"><strong>SDS-Check:</strong></a> checks SDS data files for correctness and consistency.</li>
+</ul>
+<p>SDSIO-Server, the FVP VSI3 simulation interface, and the VS Code CMSIS SDS
+extension are configured using an
+<a href="yaml.html#sdsio-configuration-file-sdsioyml">SDSIO configuration file</a>.</p>
+<h2 id="setup">Setup</h2>
+<h3 id="standalone-executables">Standalone executables</h3>
+<p>The VS Code CMSIS SDS extension bundles the SDS utilities. No separate
+installation or Arm Tools Environment configuration is required when using
+the extension.</p>
+<p>For CI environments, the standalone utilities are distributed as SDS-Toolbox
+through the
+<a href="https://artifacts.tools.arm.com/cmsis-sds-toolbox/">Arm Tools Artifactory</a>.
+Add the Arm artifact registry and SDS-Toolbox requirement explicitly to the
+workspace <code>vcpkg-configuration.json</code>:</p>
+<pre><code class="language-json">{
+  &quot;registries&quot;: [
+    {
+      &quot;name&quot;: &quot;arm&quot;,
+      &quot;kind&quot;: &quot;artifact&quot;,
+      &quot;location&quot;: &quot;https://artifacts.tools.arm.com/vcpkg-registry&quot;
+    }
+  ],
+  &quot;requires&quot;: {
+    &quot;arm:tools/arm/sds-toolbox&quot;: &quot;^3.2.0&quot;
+  }
+}
+</code></pre>
+<p>In a GitHub Actions workflow, use the
+<a href="https://github.com/ARM-software/cmsis-actions/tree/main#action-vcpkg">CMSIS Actions vcpkg action</a>
+to install and activate the tools:</p>
+<pre><code class="language-yml">- name: Setup SDS tools
+  uses: ARM-software/cmsis-actions/vcpkg@v1
+  with:
+    config: ./vcpkg-configuration.json
+</code></pre>
+<p>The action preserves the activated environment for subsequent workflow steps
+and adds <code>sdsio-server</code>, <code>sds-convert</code>, and <code>sds-check</code> to <code>PATH</code>; Windows uses
+the corresponding <code>.exe</code> filenames.</p>
+<p>Run a standalone utility directly, for example:</p>
+<pre><code class="language-bash">sds-convert csv -i Gyroscope.0.sds -o Gyroscope.csv -y Gyroscope.sds.yml
+</code></pre>
+<p>Python and the packages in <code>utilities/requirements.txt</code> are not required when
+using the standalone executables. In the command examples below, replace a
+source invocation such as <code>python sds-convert.py</code> with <code>sds-convert</code> when using
+an executable.</p>
+<h3 id="python-sources">Python sources</h3>
+<p>Perform the following steps to set up the Python environment for running the
+utilities from their source files.</p>
+<ul>
+<li><a href="https://www.python.org/downloads/">Install Python</a> or verify the version with:</li>
+</ul>
+<pre><code class="language-bash">&gt;python --version
+</code></pre>
+<ul>
+<li>Navigate to the folder <code>SDS/&lt;version&gt;/utilities</code> and install the required Python packages with <code>pip</code>:</li>
+</ul>
+<pre><code class="language-bash">&gt;cd %CMSIS_PACK_ROOT%/ARM/SDS/3.2.0/utilities
+&gt;pip install -r requirements.txt
+</code></pre>
+<ul>
+<li>Add to the system <strong>Path</strong> environment variable the path to the <code>%CMSIS_PACK_ROOT%/ARM/SDS/3.2.0/utilities</code> folder.</li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<ul>
+<li><code>%CMSIS_PACK_ROOT%</code> is just a placeholder for the Pack location on your local PC. The <strong>Path</strong> variable must be extended by the absolute path to the <code>utilities</code> folder.</li>
+<li>AI agents and project generators should copy the required Python scripts into a project-local directory.
+  They must not use an Pack installation path to a fixed SDS Pack version, as version may change or the pack may not be installed in the CI environment.</li>
+</ul>
+</div>
+<h3 id="windows">Windows</h3>
+<ul>
+<li>On Windows, ensure that the environment variable <strong>PATHEXT</strong> contains the extension <code>.PY</code>.</li>
+</ul>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<ul>
+<li>When the <strong>Path</strong> environment variable is configured, you may simply start the utilities by using its name. For example, entering <code>&gt;sdsio-server</code> starts the utility.</li>
+</ul>
+</div>
+<h2 id="time-and-frequency-handling">Time and frequency handling</h2>
+<p>Timeslots are integer values that represent time ticks. The following table explains how the utilities convert this values into time.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Utility or mode</th>
+<th style="text-align: left;">Frequency behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">SDS-View</td>
+<td style="text-align: left;">Uses <code>sample-frequency</code> when present. Otherwise, it derives the data rate from block timeslots using <code>tick-frequency</code>, which defaults to 1000 Hz.</td>
+</tr>
+<tr>
+<td style="text-align: left;">SDS-Convert <code>csv</code></td>
+<td style="text-align: left;">Converts block timeslots to seconds using <code>tick-frequency</code>, which defaults to 1000 Hz. When present, <code>sample-frequency</code> identifies temporal records within a block.</td>
+</tr>
+<tr>
+<td style="text-align: left;">SDS-Convert <code>audio_wav</code></td>
+<td style="text-align: left;">Requires <code>sample-frequency</code> and uses it as the WAV sample rate. It does not use <code>tick-frequency</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">SDS-Convert <code>video</code></td>
+<td style="text-align: left;">Requires <code>sample-frequency</code> and uses it as the video frame rate. It does not use <code>tick-frequency</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">SDS-Convert <code>qeexo_v2_csv</code></td>
+<td style="text-align: left;">Currently treats timeslots as milliseconds and assumes a 1000 Hz tick frequency; it does not read <code>tick-frequency</code> from metadata.</td>
+</tr>
+<tr>
+<td style="text-align: left;">SDS-Check</td>
+<td style="text-align: left;">Uses the <code>--tick-rate</code> command-line value when reporting time intervals; the default is 1000 Hz. It does not read an SDS metadata file.</td>
+</tr>
+<tr>
+<td style="text-align: left;">SDSIO-Server</td>
+<td style="text-align: left;">Transfers stored timeslot values without converting them to time units.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sdsio-server">SDSIO-Server</h2>
+<p>The <a href="https://github.com/ARM-software/SDS-Framework/tree/main/utilities"><strong>SDSIO-Server</strong></a> utility enables recording and playback of SDS data files via USB, socket (TCP/IP) or serial (UART) connection.
+It communicates with the target using a <a href="https://github.com/ARM-software/SDS-Framework/tree/main/sds/sdsio/client">SDSIO-Client interface</a>. Refer to the following sections for using the different client interfaces:</p>
+<ul>
+<li><a href="sdsio.html#using-usb-interface">USB</a> for communication via USB using MDK-Middleware.</li>
+<li><a href="sdsio.html#using-rtt-interface">RTT</a> for communication via the RTT interface of a debug adapter (J-Link or pyOCD).</li>
+<li><a href="sdsio.html#using-network-interface">Network</a> for TCP/IP communication via IoT Socket using MDK-Middleware, LwIP, or CMSIS-Driver WiFi.</li>
+</ul>
+<p>SDS data streams are stored in files that use the format <code>&lt;stream-name&gt;.&lt;label&gt;[.p].sds</code>. See <a href="theory.html#filenames">Filenames</a> for details. Their contents are described by a <a href="yaml.html#sds-metadata-format"><code>&lt;stream-name&gt;.sds.yml</code> metadata file</a>.</p>
+<h3 id="usage">Usage</h3>
+<ul>
+<li>Complete the <a href="#setup">setup</a> for either a standalone executable or the Python sources.</li>
+<li>Configure via an SDSIO configuration file (<code>-c *.sdsio.yml</code>) or specify the interface directly on the command line.</li>
+<li>Terminate the server by pressing <code>Ctrl+C</code> or the <code>X</code> key in the server application window.</li>
+</ul>
+<pre><code class="language-txt">usage: sdsio-server.py [-h] [-V] [{socket | serial | usb} [interface-opts]] [-c sdsio.yml] [general-opts]
+
+SDSIO-Server: record and playback SDS data stream files over USB, socket, or serial interface.
+Configure via *.sdsio.yml file or specify the interface parameters directly on the command line.
+
+options:
+  --help, -h                       Show this help message and exit
+  --version, -V                    Show program's version number and exit
+
+interface (optional, default: usb; overrides interface specified in *.sdsio.yml):
+  {socket | serial | usb}
+    socket                         Run SDSIO-Server using socket interface
+    serial                         Run SDSIO-Server using serial interface
+    usb                            Run SDSIO-Server using USB interface
+
+configuration:
+  --control, -c &lt;*.sdsio.yml&gt;      Configure interface, SDS file directories, and playback steps
+
+general-opts:
+  --playback, -p &lt;step|&quot;*&quot;&gt;        Start SDSIO-Server in playback mode; optionally select a zero-based play step or &quot;*&quot; for all steps
+  --exit-after-playback, -x        Terminate when playback is completed
+  --no-progress-info, -n           Disable dynamic progress indicator
+  --workdir &lt;path&gt;                 Directory for SDS files (overrides *.sdsio.yml setting; default: current directory)
+  --mon-port, -m &lt;port&gt;            Monitor control interface port
+  --log, -l &lt;file&gt;                 Redirect console output to a log file (typically for CI use)
+  --write-flush-records &lt;records&gt;  Force recorded SDS data to disk after this many records (overrides *.sdsio.yml setting; 0 = after every record; default: disabled)
+  --verbose, -v                    Enable debug messages
+  --high-priority                  Increase process priority when using USB interface (requires elevated privileges)
+</code></pre>
+<p><strong>Console input for SDSIO-Server:</strong></p>
+<p>The SDSIO-Server accepts directly on the console the following keyboard entries:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">Key</th>
+<th style="text-align: left;">Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">R/r</td>
+<td style="text-align: left;">Start recording</td>
+</tr>
+<tr>
+<td style="text-align: center;">P/p</td>
+<td style="text-align: left;">Start playback</td>
+</tr>
+<tr>
+<td style="text-align: center;">S/s</td>
+<td style="text-align: left;">Stop recording/playback</td>
+</tr>
+<tr>
+<td style="text-align: center;">T/t</td>
+<td style="text-align: left;">Reset target</td>
+</tr>
+<tr>
+<td style="text-align: center;">Q/q</td>
+<td style="text-align: left;">Query current flags</td>
+</tr>
+<tr>
+<td style="text-align: center;">X/x</td>
+<td style="text-align: left;">Terminate server</td>
+</tr>
+<tr>
+<td style="text-align: center;">A-H</td>
+<td style="text-align: left;">Set user flags 0-7</td>
+</tr>
+<tr>
+<td style="text-align: center;">a-h</td>
+<td style="text-align: left;">Clear user flags 0-7</td>
+</tr>
+</tbody>
+</table>
+<h4 id="sdsio-configuration-file">SDSIO Configuration File</h4>
+<p>It is recommended to use an <a href="yaml.html#sdsio-configuration-file-sdsioyml">SDSIO configuration file (<code>*.sdsio.yml</code>)</a> that configures parameters such as interface, workdir, and playback steps. Command-line options can override parameters in the <code>*.sdsio.yml</code> file. It is also possible to use additional <a href="#using-general-options">general options</a>.</p>
+<p>Start SDSIO-Server using an SDSIO configuration file:</p>
+<pre><code class="language-bash">python sdsio-server.py -c myproject.sdsio.yml
+</code></pre>
+<p>Start SDSIO-Server automatically starting playback of all configured <code>play:</code> steps:</p>
+<pre><code class="language-bash">python sdsio-server.py -c sdsio.yml --playback &quot;*&quot;
+</code></pre>
+<p>Start SDSIO-Server automatically starting only the first configured <code>play:</code> step:</p>
+<pre><code class="language-bash">python sdsio-server.py -c sdsio.yml --playback 0
+</code></pre>
+<p>The numeric <code>--playback</code> value selects a <code>play:</code> step by its number, with <code>0</code> selecting the first step.</p>
+<p>Start SDSIO-Server and override the <code>workdir:</code> node.</p>
+<pre><code class="language-bash">python sdsio-server.py -c myproject.sdsio.yml --workdir ./mytest2
+</code></pre>
+<h4 id="usb-mode-command-line">USB Mode (command line)</h4>
+<pre><code class="language-txt">usage: sdsio-server.py usb [-h] [-V] [general-opts]
+
+options:
+  --help, -h                       Show this help message and exit
+  --version, -V                    Show program's version number and exit
+</code></pre>
+<p><strong>Example:</strong></p>
+<pre><code class="language-bash">python sdsio-server.py usb --workdir ./work_dir
+</code></pre>
+<h4 id="socket-mode-command-line">Socket Mode (command line)</h4>
+<p>The socket server can operate in two modes:</p>
+<ul>
+<li><strong>Listen mode</strong> (default): SDSIO-Server binds to a local IP address and waits for the target device to connect. The listen mode is used with the <a href="sdsio.html#layer-sdsio_network">Layer: SDSIO-Network</a>. This mode requires network configuration.</li>
+<li><strong>Connect mode</strong> (<code>--connect</code>): SDSIO-Server actively connects to the specified IP address. The connect mode is used with the <a href="sdsio.html#layer-sdsio_rtt">Layer: SDSIO-RTT</a>, where the debug adapter (J-Link or pyOCD) exposes RTT data over a local TCP socket. No network configuration is required.</li>
+</ul>
+<pre><code class="language-txt">usage: sdsio-server.py socket [-h] [-V] [--ipaddr &lt;IP&gt; | --netif &lt;Interface&gt;] [--port &lt;TCP Port&gt;] [--connect [&lt;message&gt;]] [--connect-time &lt;ms&gt;] [general-opts]
+
+options:
+  --help, -h                       Show this help message and exit
+  --version, -V                    Show program's version number and exit
+
+interface-opts (optional):
+  --ipaddr &lt;IP&gt;                    Server IP address; cannot be combined with 'netif',
+                                   or host IP address in connect mode (default: 127.0.0.1 / localhost)
+  --netif &lt;Interface&gt;              Network interface (example: eth0), cannot be combined with '--ipaddr' or '--connect'
+  --port &lt;TCP Port&gt;                TCP port number (default: 5050)
+  --connect &lt;message&gt;              Connect to existing IP port instead of listening for incoming connections;
+                                   optionally send &lt;message&gt; to establish the connection
+  --connect-time &lt;ms&gt;              Duration in milliseconds to discard incoming data after the connection is established (default: 50)
+</code></pre>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<ul>
+<li>The <code>--ipaddr</code> and <code>--netif</code> options are mutually exclusive.</li>
+<li>SDSIO-Server only supports IPv4 addresses.</li>
+<li><code>--connect</code> requires <code>--ipaddr</code> and cannot be combined with <code>--netif</code>.</li>
+</ul>
+</div>
+<p><strong>Examples:</strong></p>
+<p>Start in listen mode with default IP address of the host computer:</p>
+<pre><code class="language-bash">python sdsio-server.py socket --workdir ./work_dir
+</code></pre>
+<p>Start in listen mode with a specific interface (for Linux or macOS):</p>
+<pre><code class="language-bash">python sdsio-server.py socket --netif eth0 --workdir ./work_dir
+</code></pre>
+<p>Start in <code>connect</code> mode using local host (default setting) and message for SEGGER J-Link:</p>
+<pre><code class="language-bash">python sdsio-server.py socket --port 19021 --connect &quot;$$SEGGER_TELNET_ConfigStr=RTTCh;1$$&quot;
+</code></pre>
+<p>Start in <code>connect</code> mode with a connection to a specific IP address and IP port.</p>
+<pre><code class="language-bash">python sdsio-server.py socket --ipaddr 192.168.0.1 --port 5050 --connect
+</code></pre>
+<h4 id="serial-mode-command-line">Serial Mode (command line)</h4>
+<pre><code class="language-txt">usage: sdsio-server.py serial [-h] [-V] --port &lt;Serial Port&gt; [--baudrate &lt;Baudrate&gt;] [--parity &lt;Parity&gt;] [--stopbits &lt;Stop bits&gt;] [--connect-timeout &lt;Timeout&gt;] [general-opts]
+
+options:
+  --help, -h                       Show this help message and exit
+  --version, -V                    Show program's version number and exit
+
+interface-opts (required):
+  --port &lt;Serial Port&gt;             Serial port (required)
+
+interface-opts (optional):
+  --baudrate &lt;Baudrate&gt;            Baudrate (default: 115200)
+  --parity &lt;Parity&gt;                Parity: none, even, odd, mark, space (default: none)
+  --stopbits &lt;Stop bits&gt;           Stop bits: 1, 1.5, 2 (default: 1)
+  --connect-timeout &lt;Timeout&gt;      Serial port connection timeout in seconds (default: no timeout)
+</code></pre>
+<p><strong>Example:</strong></p>
+<pre><code class="language-bash">python sdsio-server.py serial --port COM0 --baudrate 115200 --workdir ./work_dir
+</code></pre>
+<h4 id="using-general-options">Using general options</h4>
+<p>Start SDSIO-Server with monitor server waiting on the port <code>6060</code>:</p>
+<pre><code class="language-bash">python sdsio-server.py -c sdsio.yml --mon-port 6060
+</code></pre>
+<p>Start SDSIO-Server using a user-specified working directory:</p>
+<pre><code class="language-bash">python sdsio-server.py usb --workdir ./data
+</code></pre>
+<p>Start SDSIO-Server, forcing SDS file write flushes to disk after each new record:</p>
+<pre><code class="language-bash">python sdsio-server.py usb --write-flush-records 0
+</code></pre>
+<h4 id="troubleshooting">Troubleshooting</h4>
+<p>The SDSIO-Server uses a local IP port specified by <code>--mon-port</code>. If another process already uses that port, SDSIO-Server reports:</p>
+<pre><code class="language-text">Error: Failed to start monitor server on port 6060: &lt;operating-system error&gt;
+</code></pre>
+<p>Restart SDSIO-Server with an unused <code>--mon-port</code> value and the <a href="https://marketplace.visualstudio.com/items?itemName=Arm.cmsis-sds">VS Code CMSIS SDS extension</a> to use the same monitor port.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<ul>
+<li>For more reliable operation at higher data transfer rates, it is recommended to enable the <code>--high-priority</code> general option. This increases the thread priority of the SDSIO-Server process.</li>
+<li>When using <code>--high-priority</code>, elevated privileges are required depending on your operating system:<ul>
+<li><strong>Windows</strong>: Run the Python script as an administrator.</li>
+<li><strong>macOS/Linux</strong>: Execute the script with <code>sudo</code> or ensure the user has sufficient permissions.</li>
+</ul>
+</li>
+</ul>
+</div>
+<p>On <strong>macOS</strong>, the <strong>libusb</strong> system library is required. If not already installed, you can install it with <a href="https://brew.sh/">Homebrew</a>: <code>&gt;brew install libusb</code></p>
+<p>On <strong>Linux</strong>, access to USB devices from user space requires a udev rule by default. Create a udev rule file (e.g. <code>/etc/udev/rules.d/99-sdsio.rules</code>) with the vendor and product ID of the SDSIO-Client device.</p>
+<pre><code class="language-bash">SUBSYSTEM==&quot;usb&quot;, ATTRS{idVendor}==&quot;XXXX&quot;, ATTRS{idProduct}==&quot;XXXX&quot;, MODE=&quot;0666&quot;
+</code></pre>
+<p>Then reload rules with <code>sudo udevadm control --reload &amp;&amp; sudo udevadm trigger</code>.  Use <code>dmesg</code> before and after plugging in the device to find the vendor/product IDs.</p>
+<h3 id="usage-in-ci-systems">Usage in CI Systems</h3>
+<p>The SDSIO-Server can be used in CI systems. When combined with the <a href="https://open-cmsis-pack.github.io/cmsis-toolbox/pyOCD-Debugger/">pyOCD Debugger</a> fully automated HIL tests can be configured.</p>
+<p>When <code>sdsio-server</code> runs with <code>--playback --exit-after-playback</code>, playback completion requests CI termination by setting <code>SDS_FLAG_TERMINATE</code> in the flags sent to the target. If the target application writes EOT (<code>0x04</code>) to standard output retargeted through a pyOCD-managed channel, such as semihosting or RTT stdio, pyOCD can detect it when started with <code>--eot</code> and exit. If standard output is retargeted directly to UART, pyOCD does not see that character, so <code>--eot</code> will not terminate pyOCD. Keep <code>--timelimit</code> as a fallback in case the target application does not reach the termination state or EOT is not routed through pyOCD.</p>
+<p>This example contains the relevant steps in a GitHub workflow:</p>
+<pre><code>      - name: Flash using pyOCD
+        working-directory: ./RockPaperScissors/AppKit-E8_USB/out
+        run: |
+          pyocd load --uid L96807771A --cbuild-run SDS+AppKit-E8-U85.cbuild-run.yml
+
+      - name: Run using pyOCD
+        working-directory: ./RockPaperScissors/AppKit-E8_USB/out
+        run: |
+          nohup pyocd run --uid L96807771A --cbuild-run SDS+AppKit-E8-U85.cbuild-run.yml --timelimit 30 --eot &gt; pyocd.out 2&gt;&amp;1 &amp;
+
+      - name: Start the SDSIO server on the Raspberry Pi
+        working-directory: ./RockPaperScissors/AppKit-E8_USB
+        run: |
+          sleep 2 # Delay to ensure that pyOCD is started
+          sdsio-server --control SDS.sdsio.yml --playback --exit-after-playback --no-progress-info | tee sdsio-server.log
+
+      - name: Wait for pyocd to complete
+        run: |
+          while pgrep pyocd &gt; /dev/null; do
+            sleep 1
+          done
+</code></pre>
+<p>See also: </p>
+<ul>
+<li><a href="https://github.com/Arm-Examples/.github/blob/main/profile/RPI_GH_Runner.md">Setup Self-Hosted GitHub Runner on Raspberry Pi 5</a> explains the configuration of a Linux host system for HIL testing.</li>
+<li><a href="https://github.com/Arm-Examples/ModelNova/blob/main/.github/workflows/Run_RPS_AppKit-E8.yml">github.com/Arm-Examples/ModelNova/.github/workflows/Run_RPS_AppKit-E8.yml</a> for a complete CI test workflow.</li>
+</ul>
+<h2 id="sds-view">SDS-View</h2>
+<div class="admonition important">
+<p class="admonition-title">Important</p>
+<p>The SDS-View utility is deprecated and will be discontinued. Use the
+<a href="https://marketplace.visualstudio.com/items?itemName=Arm.cmsis-sds">VS Code CMSIS SDS extension</a>
+to inspect and correlate SDS data streams.</p>
+</div>
+<p>The <a href="https://github.com/ARM-software/SDS-Framework/tree/main/utilities"><strong>SDS-View</strong></a> utility generates a time-based plot
+from data recorded in SDS files (<code>&lt;stream-name&gt;.&lt;label&gt;.sds</code>) using the metadata provided in <a href="yaml.html#sds-metadata-format"><code>&lt;stream-name&gt;.sds.yml</code> metadata file</a>.</p>
+<p>The horizontal time scale is derived from the number of data points in a recording and <code>sample-frequency:</code> provided in the metadata description.
+All plots from a single recording are displayed on the same figure (shared vertical scale).</p>
+<p>If there are 3 values described in the metadata file, an optional 3D view may be displayed.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<ul>
+<li>SDS-View supports <code>value/type</code> and <code>audio</code> content with a <code>bit-depth</code> of <code>8, 16, or 32</code>, <code>channels: 1</code>, and <code>format: pcm</code>, as specified in the <a href="yaml.html#sds-metadata-format"><code>&lt;stream-name&gt;.sds.yml</code> metadata file</a></li>
+<li>SDS-View requires all <code>values</code> defined in the <a href="yaml.html#sds-metadata-format"><code>&lt;stream-name&gt;.sds.yml</code> metadata file</a> to have the same data type (e.g., float, uint32_t, or uint16_t).</li>
+<li>A data block with size=0 indicates that an algorithm did not produce any output for the corresponding timeslot, for example when an object detection algorithm detected no objects.</li>
+</ul>
+</div>
+<h3 id="usage_1">Usage</h3>
+<ul>
+<li>Complete the <a href="#setup">setup</a> for either a standalone executable or the Python sources.</li>
+<li>Invoke the tool as explained below.</li>
+</ul>
+<pre><code class="language-txt">usage: sds-view.py [-h]
+                   -i &lt;sds_file&gt; [&lt;sds_file&gt; ...]
+                   -y &lt;yaml_file&gt;
+                   [--3D]
+
+View SDS data
+
+options:
+  -h, --help                      Show this help message and exit
+
+required:
+  -i &lt;sds_file&gt; [&lt;sds_file&gt; ...]  SDS files
+  -y &lt;yaml_file&gt;                  YAML metadata file
+
+optional:
+  --3D                            Plot 3D view in addition to normal 2D
+</code></pre>
+<p><strong>Example:</strong></p>
+<pre><code class="language-bash">python sds-view.py -i test/Gyroscope.0.sds -y test/Gyroscope.sds.yml
+</code></pre>
+<p><strong>Example display:</strong></p>
+<p><img alt="Example output" src="images/SDS-View.png" /></p>
+<h2 id="sds-convert">SDS-Convert</h2>
+<p>The <a href="https://github.com/ARM-software/SDS-Framework/tree/main/utilities"><strong>SDS-Convert</strong></a> utility converts SDS files into the
+selected output format based on the descriptions provided in the metadata (YAML) files.</p>
+<p>The following table summarizes the available conversion modes and supported
+stream types:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Mode</th>
+<th style="text-align: left;">Input format</th>
+<th style="text-align: left;">Output format</th>
+<th style="text-align: left;">Stream type</th>
+<th style="text-align: left;">Direction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><a href="#audio-wav"><code>audio_wav</code></a></td>
+<td style="text-align: left;">SDS</td>
+<td style="text-align: left;">WAV</td>
+<td style="text-align: left;"><a href="yaml.html#audio-data-stream">Audio</a></td>
+<td style="text-align: left;">SDS export</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="#csv"><code>csv</code></a></td>
+<td style="text-align: left;">SDS</td>
+<td style="text-align: left;">CSV</td>
+<td style="text-align: left;"><a href="yaml.html#value-list-data-stream">Value list</a></td>
+<td style="text-align: left;">SDS export</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="#qeexo-v2-csv"><code>qeexo_v2_csv</code></a></td>
+<td style="text-align: left;">SDS or Qeexo V2 CSV</td>
+<td style="text-align: left;">Qeexo V2 CSV or SDS</td>
+<td style="text-align: left;"><a href="yaml.html#value-list-data-stream">Value list</a></td>
+<td style="text-align: left;">Bidirectional</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="#video"><code>video</code></a></td>
+<td style="text-align: left;">SDS</td>
+<td style="text-align: left;">MP4 (H.264)</td>
+<td style="text-align: left;"><a href="yaml.html#image-data-stream">Image</a></td>
+<td style="text-align: left;">SDS export</td>
+</tr>
+</tbody>
+</table>
+<h3 id="usage_2">Usage</h3>
+<ul>
+<li>Complete the <a href="#setup">setup</a> for either a standalone executable or the Python sources.</li>
+<li>Depending on the required format, use the tool as shown below.</li>
+</ul>
+<h4 id="audio-wav">Audio WAV</h4>
+<p>The <code>audio_wav</code> mode converts SDS file (<code>.sds</code>) containing raw microphone data into a standard RIFF/WAV file (<code>.wav</code>) using linear
+PCM encoding. The conversion process involves appending a WAV header, generated from parameters specified in the
+associated YAML metadata file (<code>.yml</code>), to the raw audio data extracted from the SDS file. The metadata defines
+essential audio parameters such as channel configuration (mono or stereo), sample rate (frame rate), and sample
+width (bit depth).</p>
+<pre><code class="language-txt">usage: sds-convert.py audio_wav [-h]
+                                -i &lt;input_file&gt;
+                                -o &lt;output_file&gt;
+                                -y &lt;yaml_file&gt;
+
+Convert SDS file to WAV audio files
+
+options:
+  -h, --help        show this help message and exit
+
+required:
+  -i &lt;input_file&gt;   Input file
+  -o &lt;output_file&gt;  Output file
+  -y &lt;yaml_file&gt;    YAML metadata file
+</code></pre>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<ul>
+<li>The tool expects the SDS file to contain strictly audio data; no header markers or custom formatting.</li>
+<li>A audio block with size=0 is not represented in the output file.</li>
+</ul>
+</div>
+<p><strong>Example of metadata yml file for mono microphone:</strong></p>
+<pre><code class="language-yml">sds:
+  name: Mono
+  description: Mono 16-bit PCM microphone
+  sample-frequency: 16000
+  content:
+    - audio:
+        bit-depth: 16
+        channels: 1
+        format: pcm
+</code></pre>
+<p><strong>Example of metadata yml file for stereo microphone:</strong></p>
+<pre><code class="language-yml">sds:
+  name: Stereo
+  description: Stereo 16-bit PCM microphone
+  sample-frequency: 44100
+  content:
+    - audio:
+        bit-depth: 16
+        channels: 2
+        format: pcm
+</code></pre>
+<p><strong>Example:</strong></p>
+<pre><code class="language-bash">python sds-convert.py audio_wav -i Microphone.0.sds -o microphone.wav -y Microphone.sds.yml
+</code></pre>
+<h4 id="csv">CSV</h4>
+<p>The <code>csv</code> mode converts SDS file (<code>.sds</code>) containing sensor data into a human-readable CSV file (<code>.csv</code>).</p>
+<p>One SDS data block can contain multiple content records. Their interpretation
+depends on <code>sample-frequency</code> in the metadata:</p>
+<ul>
+<li>When <code>sample-frequency</code> is present, the records are temporal samples. The
+  converter writes one CSV row per sample and derives its time within the data
+  block from the sample rate.</li>
+<li>When <code>sample-frequency</code> is omitted, the records are a result collection, such
+  as the objects produced by one inference. All records share the data-block
+  timeslot and are written in one CSV row. Repeated value columns use an index
+  suffix such as <code>class_id_0</code>, <code>confidence_0</code>, <code>class_id_1</code>, and
+  <code>confidence_1</code>.</li>
+</ul>
+<p>The second form preserves the fact that all results were produced by the same
+operation instead of assigning a different timeslot to every record.</p>
+<p>For data block with size=0, the CSV output preserves the block timeslot and outputs empty value columns.</p>
+<p>Timeslots are represented in floating-point format, in seconds. Using the <code>--normalize</code> parameter causes
+all timeslots in the input file to be offset so that the first timeslot starts at <code>0</code>.</p>
+<p>Users may specify a time range selection of the input data to be processed using the following parameters:</p>
+<ul>
+<li><code>--start-timeslot &lt;timeslot&gt;</code>: Starting input data timeslot in floating-point format, in seconds.</li>
+<li><code>--stop-timeslot &lt;timeslot&gt;</code> : Stopping input data timeslot in floating-point format, in seconds.</li>
+</ul>
+<pre><code class="language-txt">usage: sds-convert.py csv [-h]
+                          -i &lt;input_file&gt;
+                          -o &lt;output_file&gt;
+                          -y &lt;yaml_file&gt;
+                          [--normalize]
+                          [--start-timeslot &lt;timeslot&gt;]
+                          [--stop-timeslot &lt;timeslot&gt;]
+
+Convert SDS file to CSV file with timeslots and data columns
+
+options:
+  -h, --help                     show this help message and exit
+
+required:
+  -i &lt;input_file&gt;                Input file
+  -o &lt;output_file&gt;               Output file
+  -y &lt;yaml_file&gt;                 YAML metadata file
+
+optional:
+  --normalize                    Normalize timeslots so they start with 0
+  --start-timeslot &lt;timeslot&gt;    Starting input data timeslot, in seconds (default: None)
+  --stop-timeslot &lt;timeslot&gt;     Stopping input data timeslot, in seconds (default: None)
+</code></pre>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<ul>
+<li>If <code>tick-frequency</code> is not specified in the metadata file, a default value of 1000 Hz is used.</li>
+</ul>
+</div>
+<p><strong>Example of metadata yml file for gyroscope:</strong></p>
+<pre><code class="language-yml">sds:
+  name: Gyroscope
+  description: Gyroscope with 1667Hz sample rate
+  sample-frequency: 1667
+  content:
+    - value: x
+      type: int16_t
+      scale: 0.07
+      unit: dps
+    - value: y
+      type: int16_t
+      scale: 0.07
+      unit: dps
+    - value: z
+      type: int16_t
+      scale: 0.07
+      unit: dps
+</code></pre>
+<p><strong>Example:</strong></p>
+<pre><code class="language-bash">python sds-convert.py csv -i Gyroscope.0.sds -o Gyroscope.csv -y Gyroscope.sds.yml --normalize --start-timeslot 0.2 --stop-timeslot 0.3
+</code></pre>
+<h4 id="qeexo-v2-csv">Qeexo V2 CSV</h4>
+<p>The <code>qeexo_v2_csv</code> mode converts between SDS files (<code>.sds</code>) containing sensor data and Qeexo V2 CSV files (<code>.csv</code>).</p>
+<p>Link to <a href="https://docs.qeexo.com/guides/userguides/data-management#2-1-Data-format-specification">Qeexo V2 CSV format specification</a>.</p>
+<p>Timeslots are represented in integer format, in milliseconds. Using the <code>--normalize</code> parameter causes
+all timeslots in the input file to be offset so that the first timeslot starts at <code>0</code>.</p>
+<p>Users may specify a time range selection of the input data to be processed using the following parameters:</p>
+<ul>
+<li><code>--start-timeslot &lt;timeslot&gt;</code>: Starting input data timeslot in integer format, in milliseconds.</li>
+<li><code>--stop-timeslot &lt;timeslot&gt;</code> : Stopping input data timeslot in integer format, in milliseconds.</li>
+</ul>
+<p>By default, the output file will have raw timeslots in integer format, in milliseconds.
+The default output timeslot interval is set to <code>50 ms</code>.
+To override this setting, use the <code>--interval &lt;ms&gt;</code> parameter, where <code>&lt;ms&gt;</code> is the desired interval in milliseconds.</p>
+<p>An optional label can be added to the output by providing a string argument to the <code>--label &lt;text&gt;</code> parameter.
+This <code>&lt;text&gt;</code> will populate the label column in the output file.</p>
+<pre><code class="language-txt">usage: sds-convert.py qeexo_v2_csv [-h]
+                                   -i &lt;input_file&gt; [&lt;input_file&gt; ...]
+                                   -o &lt;output_file&gt;
+                                   [-y &lt;yaml_file&gt; [&lt;yaml_file&gt; ...]]
+                                   [--normalize]
+                                   [--start-timeslot &lt;timeslot&gt;]
+                                   [--stop-timeslot &lt;timeslot&gt;]
+                                   [--label 'label']
+                                   [--interval &lt;interval&gt;]
+                                   [--sds_index &lt;sds_index&gt;]
+
+Convert between SDS and Qeexo AutoML V2 CSV files (supports multiple sensors)
+
+options:
+  -h, --help                          show this help message and exit
+
+required:
+  -i &lt;input_file&gt; [&lt;input_file&gt; ...]  Input files
+  -o &lt;output_file&gt;                    Output file
+
+optional:
+  -y &lt;yaml_file&gt; [&lt;yaml_file&gt; ...]    YAML metadata files
+  --normalize                         Normalize timeslots so they start with 0
+  --start-timeslot &lt;timeslot&gt;         Starting input data timeslot, in ms (default: None)
+  --stop-timeslot &lt;timeslot&gt;          Stopping input data timeslot, in ms (default: None)
+  --label 'label'                     Qeexo class label for sensor data (default: None)
+  --interval &lt;interval&gt;               Qeexo timeslot interval, in ms (default: 50)
+  --sds_index &lt;sds_index&gt;             SDS file index to write (default: &lt;sensor&gt;.0.sds)
+</code></pre>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<ul>
+<li>The SDS and metadata file pairs must be passed as arguments in the same order to decode the data correctly.</li>
+<li>Current implementation assumes that the tick frequency is <code>1000 Hz</code> and does not use the <code>tick-frequency</code> value from the metadata file.</li>
+</ul>
+</div>
+<p><strong>Example of metadata yml file for accelerometer:</strong></p>
+<pre><code class="language-yml">sds:
+  name: Accelerometer
+  description: Accelerometer with 1667Hz sample rate
+  frequency: 1667
+  content:
+    - value: x
+      type: int16_t
+      scale: 0.000061
+      unit: G
+    - value: y
+      type: int16_t
+      scale: 0.000061
+      unit: G
+    - value: z
+      type: int16_t
+      scale: 0.000061
+      unit: G
+</code></pre>
+<p><strong>Examples:</strong></p>
+<p>Convert <strong>SDS</strong> files to <strong>Qeexo V2 CSV</strong> files:</p>
+<pre><code class="language-bash">python sds-convert.py qeexo_v2_csv -i Gyroscope.0.sds Accelerometer.0.sds -o SensorFusion.csv -y Gyroscope.sds.yaml Accelerometer.sds.yaml --normalize --start-timeslot 200 --stop-timeslot 300
+</code></pre>
+<p>Convert <strong>Qeexo V2 CSV</strong> files to <strong>SDS</strong> files:</p>
+<pre><code class="language-bash">python sds-convert.py qeexo_v2_csv -i Accelerometer.csv -o Accelerometer.sds
+</code></pre>
+<h4 id="video">Video</h4>
+<p>The <code>video</code> mode converts an SDS file (<code>.sds</code>) containing video frames into a standard MP4 (H.264) file (<code>.mp4</code>).
+Video frame format must be specified in the YAML metadata file (<code>.yml</code>), where pixel format,
+resolution and frame stride shall be properly specified.</p>
+<p>A image block with size=0 has no frame to encode. The converter reports a frame size mismatch and skips that block.
+timeslot.</p>
+<pre><code class="language-txt">usage: sds-convert.py video [-h]
+                            -i &lt;input_file&gt;
+                            -o &lt;output_file&gt;
+                            -y &lt;yaml_file&gt;
+
+Convert SDS file to MP4 video file
+
+options:
+  -h, --help        show this help message and exit
+
+required:
+  -i &lt;input_file&gt;   Input file
+  -o &lt;output_file&gt;  Output file
+  -y &lt;yaml_file&gt;    YAML metadata file
+</code></pre>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<ul>
+<li>The tool expects the SDS file to contain strictly video frames; no header markers or custom formatting.</li>
+</ul>
+</div>
+<p><strong>Example of metadata yml file for RGB888 video stream:</strong></p>
+<pre><code class="language-yml">sds:
+  name: Video Stream - RGB888
+  description: 192 x 192 RGB888 video frames
+  sample-frequency: 24
+  content:
+    - image:
+        pixel_format: RGB888
+        width: 192
+        height: 192
+        stride_bytes: 576   # 3 bytes per pixel
+</code></pre>
+<p><strong>Example:</strong></p>
+<pre><code class="language-bash">python sds-convert.py video -i Camera.0.sds -o Camera.mp4 -y Camera.sds.yml
+</code></pre>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<ul>
+<li><a href="yaml.html#image-data-stream">SDS YAML Files - Image data stream</a> contains more information about the supported video formats.</li>
+</ul>
+</div>
+<h2 id="sds-check">SDS-Check</h2>
+<p>The <a href="https://github.com/ARM-software/SDS-Framework/tree/main/utilities"><strong>SDS-Check</strong></a> utility checks SDS files for correctness and consistency.</p>
+<p>A data block with size=0 is a valid record. SDS-Check includes its 8-byte record
+header in the file-size consistency check and includes the block in record and
+timeslot checks.</p>
+<p>The following checks are performed:</p>
+<ul>
+<li><a href="#size-consistency-check">Size consistency check</a>: Checks that data size of all records matches the size of the SDS file.</li>
+<li><a href="#timeslot-consistency-check">Timeslot consistency check</a>: Verifies that the timeslots of the records are in ascending order.</li>
+<li><a href="#jitter-check">Jitter check</a>: Searches for the record with the largest deviation from the average timeslot interval and prints its record number and deviation.</li>
+<li><a href="#delta-time-check">Delta time check</a>: Checks for the record with the largest timeslot difference compared to the following record.</li>
+<li><a href="#duplicate-timeslot-check">Duplicate timeslot check</a>: Checks for records with identical timeslots.</li>
+</ul>
+<h3 id="usage_3">Usage</h3>
+<ul>
+<li>Complete the <a href="#setup">setup</a> for either a standalone executable or the Python sources.</li>
+<li>Invoke the tool as explained below.</li>
+</ul>
+<pre><code class="language-txt">usage: sds-check.py [-h] -i &lt;sds_file&gt; [-t &lt;tick_rate&gt;]
+
+SDS data validation
+
+options:
+  -h, --help      Show this help message and exit
+
+required:
+  -i &lt;sds_file&gt;   SDS file
+
+optional:
+  -t &lt;tick_rate&gt;  Timeslot tick rate in Hz (default: 1000 for 1 ms tick interval)
+</code></pre>
+<p><strong>Example:</strong></p>
+<pre><code class="language-txt">python sds-check.py -i Accelerometer.0.sds
+File Name         : Accelerometer.0.sds
+File Size         : 156.020 bytes
+Number of Records : 289
+Recording Time    : 14 s
+Recording Interval: 50 ms
+Data Size         : 153.748 bytes
+Block Size        : 532 bytes
+Data Rate         : 10.640 byte/s
+Jitter            : Not detected
+Validation passed
+</code></pre>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The default tick frequency is 1000 Hz.</p>
+</div>
+<h3 id="summary-report">Summary Report</h3>
+<p>After processing the SDS file, the SDS-Check utility prints a summary report with the following information:</p>
+<ul>
+<li><strong>File Name</strong>         : Name of the SDS file</li>
+<li><strong>File Size</strong>         : Size of the file in bytes</li>
+<li><strong>Number of Records</strong> : Total number of records</li>
+<li><strong>Recording Time</strong>    : Duration of the recording in seconds or milliseconds</li>
+<li><strong>Recording Interval</strong>: Time interval between records in milliseconds</li>
+<li><strong>Data Size</strong>         : Total size of the data without record headers in bytes</li>
+<li><strong>Block Size</strong>        : Data block size, if all data blocks are of the same size</li>
+<li><strong>Max Block Size</strong>    : Maximum data block size, if different from the average data block size</li>
+<li><strong>Min Block Size</strong>    : Minimum data block size, if different from the average data block size</li>
+<li><strong>Avg Block Size</strong>    : Average data block size</li>
+<li><strong>Data Rate</strong>         : Recorded data rate in bytes per second</li>
+<li><strong>Max Jitter</strong>        : Maximum deviation from the expected timeslots, if detected (optional)</li>
+<li><strong>Max Delta Time</strong>    : Largest difference of the neighboring timeslots, if deviating from the recording interval (optional)</li>
+<li><strong>Duplicate Tslots</strong>  : Number of duplicated timeslots, if found</li>
+</ul>
+<h3 id="size-consistency-check">Size consistency check</h3>
+<p>This check processes the SDS data records and calculates the total size of the SDS data.
+It is the sum of all data records (header + data). This data size should match the size of
+the SDS file. If the sizes do not match, an error such as the one below is printed:</p>
+<pre><code class="language-txt">Error: File size mismatch. Expected 360 bytes, but file contains 363 bytes.
+</code></pre>
+<h3 id="timeslot-consistency-check">Timeslot consistency check</h3>
+<p>This check processes the SDS records and ensures that the timeslots recorded in the records
+are arranged in ascending order. If the timeslots are not in the ascending order, an error
+such as the one below is printed:</p>
+<pre><code class="language-txt">Error: Timeslot not in ascending order in record 23.
+</code></pre>
+<h3 id="jitter-check">Jitter check</h3>
+<p>This check processes the SDS data records and searches for the maximum deviation of the recorded
+timeslots from the expected ones. If a deviation is found, the maximum deviation is
+evaluated as <strong>jitter</strong> and, together with the record number, is printed in the summary report.</p>
+<pre><code class="language-txt">File Name         : Gyroscope.0.sds
+  :
+Max Jitter        : 59 ms, in record 19
+Validation passed
+</code></pre>
+<h3 id="delta-time-check">Delta time check</h3>
+<p>This check processes the SDS records and finds the largest difference in timeslots
+between two neighboring records, called <strong>Max Delta Time</strong>.</p>
+<p>Normally, in SDS files, the delta time and the recording interval are identical, so no information
+about the delta time status is printed. If the delta time and the recording interval are not identical,
+that is, a difference is detected, the <strong>Max Delta Time</strong> together with the record number is printed
+in the summary report.</p>
+<pre><code class="language-txt">File Name         : Temperature.0.sds
+  :
+Max Delta Time    : 1.050 ms, in record 2
+Validation passed
+</code></pre>
+<p>This is not an error, but a report of an anomaly. If the time delta is significantly larger than the
+sampling interval, for example many times longer, this may indicate that one or more data records are
+missing from the SDS file.</p>
+<h3 id="duplicate-timeslot-check">Duplicate timeslot check</h3>
+<p>This check processes the SDS records to identify duplicated timeslots. This means that the same timeslot
+is used in several consecutive data records.</p>
+<p>This may indicate that the recording loop in an embedded application is not set up correctly. It is also
+possible that duplicate timeslots are caused by unexpected thread delays in the embedded application.</p>
+<p>Duplicate timeslots are unusual in typical recording files. If multiple timeslots with the same value
+are found in the SDS file, <strong>Duplicate Tslots</strong> will be added to the summary report.</p>
+<pre><code class="language-txt">File Name         : DataInput.0.sds
+  :
+Duplicate Tslots  : 4, found at record 1
+Validation passed
+</code></pre>
+<p>This is not an error, but a report of an anomaly. The report contains the number of records with
+the same timeslot and the position in the SDS file where the anomaly was detected (record number).</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Only the first occurrence of a duplicate timeslot is reported.</p>
+</div>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="template.html" class="btn btn-neutral float-left" title="SDS Template Application"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="SDS_API/modules.html" class="btn btn-neutral float-right" title="API Modules">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/ARM-software/SDS-Framework" class="fa fa-github" style="color: #fcfcfc"> GitHub</a>
+        </span>
+    
+    
+      <span><a href="template.html" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="SDS_API/modules.html" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = ".";</script>
+    <script src="js/theme_extra.js"></script>
+    <script src="js/theme.js"></script>
+      <script src="search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

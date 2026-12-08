@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+
+<html class="writer-html5" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="IE=edge" http-equiv="X-UA-Compatible"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="img/favicon.ico" rel="shortcut icon"/>
+<title>Theory of Operation - SDS-Framework</title>
+<link href="css/theme.css" rel="stylesheet"/>
+<link href="css/theme_extra.css" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" rel="stylesheet"/>
+<link href="css/extra.css" rel="stylesheet"/>
+<script>
+        // Current page data
+        var mkdocs_page_name = "Theory of Operation";
+        var mkdocs_page_input_path = "theory.md";
+        var mkdocs_page_url = null;
+      </script>
+<!--[if lt IE 9]>
+      <script src="js/html5shiv.min.js"></script>
+    <![endif]-->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+</head>
+<body class="wy-body-for-nav" role="document">
+<div class="wy-grid-for-nav">
+<nav class="wy-nav-side stickynav" data-toggle="wy-nav-shift">
+<div class="wy-side-scroll">
+<div class="wy-side-nav-search">
+<a class="icon icon-home" href="index.html"> SDS-Framework
+        </a>
+<div class="version">
+          3.2.0
+        </div><div role="search">
+<form action="./search.html" class="wy-form" id="rtd-search-form" method="get">
+<input aria-label="Search docs" name="q" placeholder="Search docs" title="Type search term here" type="text"/>
+</form>
+</div>
+</div>
+<div aria-label="Navigation menu" class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="index.html">Home</a>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="overview.html">Overview</a>
+</li>
+</ul>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal current" href="#">Theory of Operation</a>
+<ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="#usage">Usage</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#sds-data-files">SDS Data Files</a>
+<ul>
+<li class="toctree-l3"><a class="reference internal" href="#file-format">File Format</a>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#filenames">Filenames</a>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#timeslot">Timeslot</a>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#classes">Classes</a>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#describe-and-configure-sds-data">Describe and Configure SDS Data</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#code-example">Code Example</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#buffer-size">Buffer Size</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#sdsio-server-protocols">SDSIO-Server Protocols</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#sdsio-server-firmware-protocol">SDSIO-Server Firmware Protocol</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#sdsio-server-monitor-interface">SDSIO-Server Monitor Interface</a>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#sdsio-message-sequence">SDSIO Message Sequence</a>
+</li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="yaml.html">SDS YAML Files</a>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="sdsio.html">SDSIO Interface</a>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="template.html">SDS Template Application</a>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="utilities.html">Utilities</a>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="SDS_API/modules.html">API Modules</a>
+</li>
+</ul>
+</div>
+</div>
+</nav>
+<section class="wy-nav-content-wrap" data-toggle="wy-nav-shift">
+<nav aria-label="Mobile navigation menu" class="wy-nav-top" role="navigation">
+<i class="fa fa-bars" data-toggle="wy-nav-top"></i>
+<a href="index.html">SDS-Framework</a>
+</nav>
+<div class="wy-nav-content">
+<div class="rst-content"><div aria-label="breadcrumbs navigation" role="navigation">
+<ul class="wy-breadcrumbs">
+<li><a aria-label="Docs" class="icon icon-home" href="index.html"></a></li>
+<li class="breadcrumb-item active">Theory of Operation</li>
+<li class="wy-breadcrumbs-aside">
+<a class="icon icon-github" href="https://github.com/ARM-software/SDS-Framework/edit/main/documentation/theory.md"> Edit on GitHub</a>
+</li>
+</ul>
+<hr/>
+</div>
+<div class="document" itemscope="itemscope" itemtype="http://schema.org/Article" role="main">
+<div class="section" itemprop="articleBody">
+<h1 id="theory-of-operation">Theory of Operation</h1>
+<!-- markdownlint-disable MD013 -->
+<!-- markdownlint-disable MD036 -->
+<!-- markdownlint-disable MD060 -->
+<p>The SDS Framework enables recording and playback of one or more data streams for an application under development, as shown in the diagram below. With the SDSIO interface, the data streams are connected to SDS data files. The file storage can be either embedded within the system and accessed via a file system, or external (on a host computer) and accessed via a communication interface such as Ethernet or USB.</p>
+<p>The DSP or ML algorithms under test operate on blocks and are executed periodically. This documentation uses the term <strong>Data Block</strong> to refer to a block of input or output data that is processed in one step by a DSP or ML compute node.</p>
+<p><img alt="SDSIO Interface for Player and Recorder" src="images/SDS-InOut.png"/></p>
+<p>Using the SDS Stream Interface functions (<code>sds.c/h</code>), the data stream under development may read and write as shown above. The Stream Interface functions store data streams in a circular buffer (<code>sds_buffer.c/h</code>). This circular buffer is the I/O queue for the SDSIO-Client (<code>sdsio_x.c/h</code>).</p>
+<p><img alt="Implementation Files of SDS" src="images/Theory_of_Operation.png"/></p>
+<h2 id="usage">Usage</h2>
+<p>The following diagram shows the usage of the SDS Stream Interface functions (executed in <code>sdsThread</code>).  The <code>sdsControlThread</code> controls the overall execution. <code>AlgorithmThread</code> is the thread that executes Signal Conditioning (SC) and the ML Model.</p>
+<p>When <code>AlgorithmThread</code> starts, it first calls the <code>InitInputData</code> function, which initializes the input interfaces
+(camera, microphone or sensor interfaces). It then calls <code>InitAlgorithm</code>, which is responsible for initializing the ML algorithm.</p>
+<p>After initialization, <code>AlgorithmThread</code> enters a loop in which it repeatedly calls <code>GetInputData</code>. This function provides a block of input data
+used for a single inference. The inference itself is executed by the <code>ExecuteAlgorithm</code> function.</p>
+<p>Two additional functions are also provided:</p>
+<ul>
+<li><code>DiscardInputData</code>: is used during playback to discard incoming live input data, since the actual input is read from the SDS file.</li>
+<li><code>ResetAlgorithm</code>: is called before each recording or playback run to reset the algorithm’s internal state, clear its buffers, and discard previous inference results.</li>
+</ul>
+<div class="mermaid">sequenceDiagram
+    participant sdsControlThread
+    participant sdsThread
+    participant AlgorithmThread
+    Note over sdsControlThread: sdsInit
+    activate sdsThread
+    Note over sdsControlThread: Open data streams
+    Note over sdsThread: Read content for&lt;br/&gt;'play' data streams
+    activate AlgorithmThread
+    loop periodic
+        Note over AlgorithmThread: GetInputData&lt;br/&gt;(physical input or sdsRead)
+        Note over AlgorithmThread: Execute algorithm
+        Note over AlgorithmThread: sdsWrite data streams
+        Note over sdsThread: Read/write data streams.
+    end
+    sdsControlThread--&gt;&gt;AlgorithmThread: Stop Algorithm
+    AlgorithmThread--&gt;&gt;sdsControlThread: Stopped
+    Note over sdsControlThread: Close data streams
+    Note over sdsThread: Flush and close&lt;br/&gt; data streams
+</div>
+<h2 id="sds-data-files">SDS Data Files</h2>
+<p>Each data stream is stored in a separate SDS data file. In the diagram below <code>SCinput.0.sds</code> is the input to Signal Conditioning, <code>SCoutput.0.sds</code> is the output of Signal Conditioning, and <code>MLoutput.0.sds</code> is the output of the ML Model. Each execution of the algorithm is represented by a data block with a <code>timeslot</code>. The <code>timeslot</code> allows correlating blocks from different streams.</p>
+<p>All data blocks of one algorithm execution have the same timeslot value as shown below:</p>
+<p><img alt="SDS Files" src="images/SDS-Files.png"/></p>
+<ul>
+<li>Each call to the function <code>sdsWrite</code> writes one complete data block.</li>
+<li>Each call to the function <code>sdsRead</code> reads one complete data block.</li>
+</ul>
+<p>For the metadata, data-tag, and configuration files associated with SDS data streams, see <a href="yaml.html">SDS YAML Files</a>.</p>
+<h3 id="file-format">File Format</h3>
+<p>Each SDS file contains a sequence of variable-size data blocks. Every data block has the following information:</p>
+<ol>
+<li><strong>timeslot</strong>: data block timeslot measured at the <code>tick-frequency</code> rate (32-bit unsigned integer, little endian).</li>
+<li><strong>block size</strong>: number of bytes in the following data block (32-bit unsigned integer, little endian).</li>
+<li><strong>data block</strong>: SDS stream content (little endian, no padding) as described by the corresponding <code>*.sds.yml</code> <a href="#sds-metadata-format">metadata file</a>.</li>
+</ol>
+<p>This structure supports recording and playback of multiple data streams that may have jitter. The timeslot information allows correlating data blocks from different data streams and enables sensor fusion applications where multiple data streams are combined as training input to one machine learning algorithm.</p>
+<p>A data block with size=0 is valid and can mark an operation that produced no data output and is used for alignment with other data streams.</p>
+<h3 id="filenames">Filenames</h3>
+<p>SDS data streams are stored in <code>*.sds</code> files with the following naming convention:</p>
+<pre><code class="language-txt">&lt;stream-name&gt;.&lt;label&gt;[.p].sds
+</code></pre>
+<p>The <code>.p</code> is added when the SDS data stream is recorded during playback.</p>
+<p>The <code>sdsOpen</code> function takes <code>&lt;stream-name&gt;</code> for the stream and the opening mode as input parameters.
+Opening a stream in <code>sdsModeRead</code> mode is used for playback and opening a stream in <code>sdsModeWrite</code> is used for recording.</p>
+<p>The <a href="utilities.html#sdsio-server"><code>SDSIO-Server</code></a> adds <code>.&lt;label&gt;[.p].sds</code> to compose a filename as explained below:</p>
+<p><strong>Recording:</strong></p>
+<p><code>&lt;label&gt;</code> is a sequential number starting at 0. The number is incremented until no file exists with the corresponding name, at which point a new file is created.</p>
+<p>Each subsequent recording session uses the next <code>&lt;label&gt;</code> number in the sequence. If a file with the selected name already exists, it is preserved by renaming it with a <code>.bak</code> extension before a new file is created with the original name.</p>
+<p><strong>Playback:</strong></p>
+<p>When an <a href="yaml.html#sdsio-configuration-file-sdsioyml">SDSIO configuration file</a> is used and contains a <a href="yaml.html#play"><code>play:</code></a> node, the <code>&lt;label&gt;</code> is specified in the corresponding <a href="yaml.html#play"><code>step:</code></a>.</p>
+<p>When an SDSIO configuration file is not used, the <code>&lt;label&gt;</code> is a sequential number starting at 0. If the corresponding file does not exist, the open operation fails.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<ul>
+<li>Files recorded during playback include an additional <code>.p</code> before the <code>.sds</code> extension to
+  distinguish them from originally recorded files (e.g., <code>ML_Out.0.p.sds</code>).</li>
+<li>If a recording filename already exists, any existing <code>.bak</code> file with the same name is deleted,
+  the current file is renamed by appending <code>.bak</code>.</li>
+</ul>
+</div>
+<h3 id="timeslot">Timeslot</h3>
+<p>The timeslot is a 32-bit unsigned value and is used for:</p>
+<ul>
+<li>Alignment of different data streams that have the same timeslot value.</li>
+<li>Order of the SDS data files captured during execution.</li>
+<li>Combining multiple SDS file records with the same timeslot value.</li>
+</ul>
+<p>The same timeslot connects different SDS file data blocks. It is useful to
+use the same timeslot for the recording of data blocks in different data streams for one iteration of a DSP or ML algorithm.
+In most cases the granularity of an RTOS tick (typically 1ms) is a good choice for a timeslot resolution.</p>
+<h3 id="classes">Classes</h3>
+<p>An integer value may represent an index into a set of class labels, for example
+the result of an image classifier or keyword-spotting model. SDS metadata can
+define a named class that maps the stored integer indices to human-readable
+labels. Class names are global within the scope of one
+<a href="yaml.html#sdsio-configuration-file-sdsioyml">SDSIO configuration file</a> so
+that the metadata of its streams and their applicable data tags can refer to
+the same class.</p>
+<p>The stored SDS data contains the integer index and is not changed by the class
+definition. A viewer may show both representations, for example <code>2 (car)</code>.
+Class mappings may contain negative or sparse indices. If an index is not in the
+mapping, the stored value remains valid and a viewer displays <code>?</code> in place of a
+label.</p>
+<p>Each class may define its selection behavior. <code>one-of</code>, which is the default,
+permits at most one active label from the class. <code>multiple</code> permits several
+labels to be active at the same time.</p>
+<p>Every definition with the same class name within that configuration scope must
+have the same effective selection behavior and index-to-label mapping. An omitted <code>selection:</code>
+is equivalent to <code>selection: one-of</code>. This permits values from different streams
+and labels from <code>*.sds-tag.yml</code> files to be aligned by their global class name.</p>
+<p>For example, the following class maps three stored object indices to their
+labels:</p>
+<pre><code class="language-yml">classes:
+  - class: object
+    selection: multiple
+    values:
+      0: person
+      1: bicycle
+      2: car
+</code></pre>
+<p><a id="sds-metadata-format"></a>
+<a id="supported-data-types"></a>
+<a id="class-definitions"></a>
+<a id="data-block-header"></a>
+<a id="data-blocks-records-and-values"></a>
+<a id="value-list-data-stream"></a>
+<a id="audio-data-stream"></a>
+<a id="image-data-stream"></a>
+<a id="sds-data-tag-files"></a>
+<a id="data-tag-format"></a>
+<a id="data-tag-examples"></a></p>
+<h2 id="describe-and-configure-sds-data">Describe and Configure SDS Data</h2>
+<p>To interpret recorded data, tools need an
+<a href="yaml.html#sds-metadata-format">SDS metadata file</a> that describes each stream's
+binary layout. Optional <a href="yaml.html#sds-data-tag-files">data-tag files</a> add labels
+and annotations, while an
+<a href="yaml.html#sdsio-configuration-file-sdsioyml">SDSIO configuration file</a> defines
+interfaces, playback, streams, and viewer settings.</p>
+<p>See <a href="yaml.html">SDS YAML Files</a> for the supported files, properties, and
+examples.</p>
+<h2 id="code-example">Code Example</h2>
+<p>The following code snippets show how to use <strong>SDS</strong> for recording sensor data. In this case an accelerometer data stream is recorded.</p>
+<pre><code class="language-c">#include "sds.h"
+
+// variable definitions
+struct {                        // sensor data stream format
+  uint16_t x;
+  uint16_t y;
+  uint16_t z;
+} accelerometer [30];           // number of samples in one data stream record
+
+sdsId_t *accel_id;              // data stream id
+uint8_t  accel_buf[(sizeof(accelerometer)*2)+2048];     // data stream buffer for circular buffer handling
+uint32_t timeslot;
+int32_t  n;                     // number of bytes written to data stream
+     :
+// *** function calls ***
+   sdsInit(NULL);               // init SDS
+     :
+   // open data stream for writing (recording)
+   accel_id = sdsOpen("Accel", sdsModeWrite, accel_buf, sizeof(accel_buf));
+     :
+   // write data in accelerometer buffer with a timeslot from the RTOS kernel.
+   timeslot = osKernelGetTickCount();
+   n = sdsWrite(accel_id, timeslot, accelerometer, sizeof(accelerometer));
+   if (n != sizeof(accelerometer)) {
+     ... // unexpected size returned, error handling
+   }
+     :
+  sdsClose(accel_id);           // close data stream
+</code></pre>
+<h2 id="buffer-size">Buffer Size</h2>
+<p>The size of the data stream buffer depends on several factors such as:</p>
+<ul>
+<li>the communication interface technology that may impose specific buffer size requirements to maximize data transfer rates.</li>
+<li>the frequency of the algorithm execution. Fast execution speeds may require a larger buffer.</li>
+</ul>
+<p>As a guideline, the buffer size should be at least <strong>(2 × block size) + 2 KB</strong>.
+The minimum recommended buffer size is <strong>4 KB</strong>.</p>
+<h2 id="sdsio-server-protocols">SDSIO-Server Protocols</h2>
+<p>The SDSIO-Server communicates with the firmware using the <a href="#sdsio-server-firmware-protocol">SDSIO-Server Firmware Protocol</a> over supported physical interfaces,
+including Ethernet, Wi-Fi, USB, debugger, and serial (USART) connections.
+It communicates with the monitor program through the <a href="#sdsio-server-monitor-interface">Monitor Interface</a> over a network connection,
+typically via the loopback (localhost) interface.</p>
+<p><img alt="SDSIO-Server Protocols" src="images/SDSIO-Server-Protocols.png"/></p>
+<h2 id="sdsio-server-firmware-protocol">SDSIO-Server Firmware Protocol</h2>
+<p>The <a href="utilities.html#sdsio-server">SDSIO-Server</a> uses a simple protocol for data exchange between a host computer and the embedded target that integrates an <a href="sdsio.html">SDSIO Interface</a>. The protocol assumes that communication to the SDSIO-Server is ensured by the underlying transport technology (TCP/IP or USB); therefore, no additional checks are implemented.</p>
+<p>The following conventions describe the <strong>command semantics</strong> used in the following documentation:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Symbol</th>
+<th style="text-align: left;">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">&gt;</td>
+<td style="text-align: left;">Prefix indicating the direction: Command from target firmware to SDSIO-Server on the host computer.</td>
+</tr>
+<tr>
+<td style="text-align: left;">&lt;</td>
+<td style="text-align: left;">Prefix indicating the direction: Response from SDSIO-Server to target firmware.</td>
+</tr>
+<tr>
+<td style="text-align: left;">WORD</td>
+<td style="text-align: left;">32-bit value (low byte first).</td>
+</tr>
+<tr>
+<td style="text-align: left;">****</td>
+<td style="text-align: left;">The field above has exactly one occurrence.</td>
+</tr>
+<tr>
+<td style="text-align: left;">++++</td>
+<td style="text-align: left;">The field above has a variable length.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Commands:</strong></p>
+<p>Commands are sent from the embedded target to the host computer running the SDSIO-Server.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">ID</th>
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td style="text-align: left;">SDSIO_CMD_OPEN</td>
+<td style="text-align: left;">Open an SDS data file</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td style="text-align: left;">SDSIO_CMD_CLOSE</td>
+<td style="text-align: left;">Close an SDS data file</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td style="text-align: left;">SDSIO_CMD_WRITE</td>
+<td style="text-align: left;">Write to an SDS data file</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td style="text-align: left;">SDSIO_CMD_READ</td>
+<td style="text-align: left;">Read from an SDS data file</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td style="text-align: left;">SDSIO_CMD_PING</td>
+<td style="text-align: left;">Ping SDSIO-Server</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td style="text-align: left;">SDSIO_CMD_FLAGS</td>
+<td style="text-align: left;">SDS control flags update request from host</td>
+</tr>
+<tr>
+<td style="text-align: center;">7</td>
+<td style="text-align: left;">SDSIO_CMD_INFO</td>
+<td style="text-align: left;">Send control information to host</td>
+</tr>
+</tbody>
+</table>
+<p>Each <strong>Command</strong> starts with a <strong>Header (4 Words = 16 bytes)</strong> followed by <strong>optional data</strong> of variable length.
+Depending on the Command, the SDSIO-Server replies with a <strong>Response</strong> that includes a <strong>Header</strong> with the same ID
+as the Command and may contain <strong>additional data</strong>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<ul>
+<li>The SDSIO_CMD_FLAGS Response is not a reply to the SDSIO_CMD_FLAGS Command; rather, it is an asynchronous Response sent by the host.</li>
+</ul>
+</div>
+<p><strong>SDSIO_CMD_OPEN</strong></p>
+<p>The Command with ID = <strong>1</strong> (SDSIO_CMD_OPEN) opens an SDS data file on the host computer.
+<code>Mode</code> defines <code>read</code> (value = 0) or <code>write</code> (value = 1) operation. <code>Len of Stream Name</code> is the size of the string in bytes.</p>
+<p>SDS data filenames use the following file format: <code>&lt;name&gt;.&lt;label&gt;.sds</code>, where <code>&lt;name&gt;</code> is the stream name used as the base filename
+of the SDS data file and <code>&lt;label&gt;</code> is a user label or index depending on usage (for details see section <a href="#filenames">Filenames</a>).</p>
+<pre><code class="language-txt">| WORD |  WORD  | WORD | WORD **************|+++++++++++++|
+&gt;  1   |   0    | Mode | Len of Stream Name | Stream Name |
+|******|********|******|********************|+++++++++++++|
+</code></pre>
+<p>The Response with ID = <strong>1</strong> (SDSIO_CMD_OPEN) provides a <code>Handle</code> that is used to identify the file in subsequent Commands.</p>
+<pre><code class="language-txt">| WORD |  WORD  | WORD | WORD *******|
+&lt;  1   | Handle | Mode | 0           |
+|******|********|******|*************|
+</code></pre>
+<p><strong>SDSIO_CMD_CLOSE</strong></p>
+<p>The Command with ID = <strong>2</strong> (SDSIO_CMD_CLOSE) closes an SDS data file on the host computer.
+The <code>Handle</code> is the identifier obtained with <strong>SDSIO_CMD_OPEN</strong>.
+There is no Response from the SDSIO-Server to this Command.</p>
+<pre><code class="language-txt">| WORD |  WORD  | WORD | WORD |
+&gt;  2   | Handle |  0   |  0   |
+|******|********|******|******|
+</code></pre>
+<p><strong>SDSIO_CMD_WRITE</strong></p>
+<p>The Command with ID = <strong>3</strong> (SDSIO_CMD_WRITE) writes data to an SDS data file on the host computer.
+The <code>Handle</code> is the identifier obtained with <strong>SDSIO_CMD_OPEN</strong>.
+<code>Size</code> specifies the size of <code>Data</code> in bytes.
+There is no Response from the SDSIO-Server to this Command.</p>
+<pre><code class="language-txt">| WORD |  WORD  | WORD | WORD |++++++|
+&gt;  3   | Handle |  0   | Size | Data |
+|******|********|******|******|++++++|
+</code></pre>
+<p><strong>SDSIO_CMD_READ</strong></p>
+<p>The Command with ID = <strong>4</strong> (SDSIO_CMD_READ) reads data from an SDS data file on the host computer.
+The <code>Handle</code> is the identifier obtained with <strong>SDSIO_CMD_OPEN</strong>.
+<code>Size</code> specifies the number of bytes to read.</p>
+<pre><code class="language-txt">| WORD |  WORD  | WORD | WORD |
+&gt;  4   | Handle | Size |  0   |
+|******|********|******|******|
+</code></pre>
+<p>The Response with ID = <strong>4</strong> (SDSIO_CMD_READ) provides the data read from an SDS data file on the host computer.
+<code>Size</code> specifies the size of <code>Data</code> in bytes that was read and <code>Status</code> with nonzero = end of stream, else 0.</p>
+<pre><code class="language-txt">| WORD |  WORD  |  WORD  | WORD |++++++|
+&lt;  4   | Handle | Status | Size | Data |
+|******|********|********|******|++++++|
+</code></pre>
+<p><strong>SDSIO_CMD_PING</strong></p>
+<p>The Command with ID = <strong>5</strong> (SDSIO_CMD_PING) verifies if the SDSIO-Server is active and reachable on the host.</p>
+<pre><code class="language-txt">| WORD | WORD | WORD | WORD |
+&gt;  5   |  0   |  0   |  0   |
+|******|******|******|******|
+</code></pre>
+<p>The Response with ID = <strong>5</strong> (SDSIO_CMD_PING) returns the <code>Status</code> with nonzero = server active, else 0.</p>
+<pre><code class="language-txt">| WORD | WORD |  WORD  | WORD |
+&lt;  5   |  0   | Status |  0   |
+|******|******|********|******|
+</code></pre>
+<p><strong>SDSIO_CMD_FLAGS</strong></p>
+<p>The asynchronous Response with ID = <strong>6</strong> (SDSIO_CMD_FLAGS) contains the SDS control flags update information from the host.
+This Response can arrive at any time when the host wants to update the SDS control flags.
+It can also precede a Response to any other command (e.g., SDSIO_CMD_OPEN or SDSIO_CMD_READ), but it cannot be sent by the host
+while a Response to another Command is in progress.
+The <code>Set Mask</code> specifies the bits to set in the <code>sdsFlags</code> and the <code>Clear Mask</code> specifies the bits to clear in the <code>sdsFlags</code>.</p>
+<pre><code class="language-txt">| WORD | WORD     | WORD       | WORD |
+&lt;  6   | Set Mask | Clear Mask |  0   |
+|******|**********|************|******|
+</code></pre>
+<p><strong>SDSIO_CMD_INFO</strong></p>
+<p>The Command with ID = <strong>7</strong> (SDSIO_CMD_INFO) sends control information (sdsFlags, sdsIdleRate and error information) to the host. There is no Response from the SDSIO-Server to this Command.</p>
+<ul>
+<li><code>sdsFlags</code> is the current value of that global variable.</li>
+<li><code>sdsIdleRate</code> is the current value of that global variable, value 0xFFFFFFFF indicates that idle rate information is not valid.</li>
+<li><code>Error Len</code> specifies the size of the <code>Error Data</code>, value 0 indicates that no error occurred.</li>
+</ul>
+<pre><code class="language-txt">| WORD | WORD     | WORD        | WORD      |++++++++++++|
+&gt;  7   | sdsFlags | sdsIdleRate | Error Len | Error Data |
+|******|**********|*************|***********|++++++++++++|
+</code></pre>
+<p><code>Error Data</code> contains the information from <code>sdsError</code> global structure and has the following format.</p>
+<pre><code class="language-txt">| WORD   | WORD |+++++++++++++++++++|
+| Status | Line | Filename (string) |
+|********|******|+++++++++++++++++++|
+</code></pre>
+<h2 id="sdsio-server-monitor-interface">SDSIO-Server Monitor Interface</h2>
+<p>The <a href="utilities.html#sdsio-server">SDSIO-Server</a> provides an additional TCP socket that may be used by a monitor program to observe
+SDS file activity and control <code>sdsFlags</code> in the firmware.
+The monitor interface is enabled with command line option <code>--mon-port &lt;port&gt;</code>.</p>
+<p>The following conventions describe the <strong>command and message semantics</strong> used in the following documentation:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Symbol</th>
+<th style="text-align: left;">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">&gt;</td>
+<td style="text-align: left;">Prefix indicating the direction: Command sent from the Monitor program to the SDSIO-Server.</td>
+</tr>
+<tr>
+<td style="text-align: left;">&lt;</td>
+<td style="text-align: left;">Prefix indicating the direction: Response or asynchronous message sent from the SDSIO-Server to the Monitor program.</td>
+</tr>
+<tr>
+<td style="text-align: left;">WORD</td>
+<td style="text-align: left;">32-bit value (low byte first).</td>
+</tr>
+<tr>
+<td style="text-align: left;">****</td>
+<td style="text-align: left;">The field above has exactly one occurrence.</td>
+</tr>
+<tr>
+<td style="text-align: left;">++++</td>
+<td style="text-align: left;">The field above has a variable length.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Commands and Messages:</strong></p>
+<p>Commands are sent to the SDSIO-Server which replies with a response (depending on command).
+SDSIO-Server can also send asynchronous messages at any time when not processing a command.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">ID</th>
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td style="text-align: left;">SDSIO_MON_OPEN</td>
+<td style="text-align: left;">Information about the SDS file open operation (message)</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td style="text-align: left;">SDSIO_MON_CLOSE</td>
+<td style="text-align: left;">Information about the SDS file close operation (message)</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td style="text-align: left;">SDSIO_MON_FLAGS</td>
+<td style="text-align: left;">Monitor program request to the SDSIO-Server to update SDS control flags in the firmware and optionally select a play step</td>
+</tr>
+<tr>
+<td style="text-align: center;">7</td>
+<td style="text-align: left;">SDSIO_MON_INFO</td>
+<td style="text-align: left;">Information update received from the firmware and forwarded to the Monitor program (message)</td>
+</tr>
+<tr>
+<td style="text-align: center;">8</td>
+<td style="text-align: left;">SDSIO_MON_SHUTDOWN</td>
+<td style="text-align: left;">Monitor program request to the SDSIO-Server to complete current tasks and shut down gracefully</td>
+</tr>
+</tbody>
+</table>
+<p>Each <strong>Command or Message</strong> starts with a <strong>Header (4 Words = 16 bytes)</strong> followed by <strong>optional data</strong> of variable length.
+Depending on the Command, the SDSIO-Server replies with a <strong>Response</strong> that includes a <strong>Header</strong> with the same ID
+as the Command and may contain <strong>additional data</strong>.</p>
+<p><strong>SDSIO_MON_OPEN</strong></p>
+<p>The Message with ID = <strong>1</strong> (SDSIO_MON_OPEN) is sent whenever an SDS data file is opened by the SDSIO-Server.
+<code>Mode</code> defines <code>read</code> (value = 0) or <code>write</code> (value = 1) operation. <code>Filename Len</code> is the size of the string in bytes and <code>Filename</code> is the name of the file (including path).</p>
+<pre><code class="language-txt">| WORD | WORD | WORD | WORD | WORD ********|++++++++++|
+&lt;  1   |  0   | Mode |  0   | Filename Len | Filename |
+|******|******|******|******|**************|++++++++++|
+</code></pre>
+<p><strong>SDSIO_MON_CLOSE</strong></p>
+<p>The Message with ID = <strong>2</strong> (SDSIO_MON_CLOSE) is sent whenever an SDS data file is closed by the SDSIO-Server.
+<code>Filename Len</code> is the size of the string in bytes and <code>Filename</code> is the name of the file (including path).</p>
+<pre><code class="language-txt">| WORD | WORD | WORD | WORD | WORD ********|++++++++++|
+&lt;  2   |  0   |  0   |  0   | Filename Len | Filename |
+|******|******|******|******|**************|++++++++++|
+</code></pre>
+<p><strong>SDSIO_MON_FLAGS</strong></p>
+<p>The Command with ID = <strong>6</strong> (SDSIO_MON_FLAGS) is used by the Monitor program to request an update of the SDS control flags in the firmware.
+The <code>Set Mask</code> specifies the bits to set in the <code>sdsFlags</code> and the <code>Clear Mask</code> specifies the bits to clear in the <code>sdsFlags</code>.
+The <code>Play Step</code> value selects a <code>play:</code> step from the <code>*.sdsio.yml</code> file before the flag update is applied.
+This command does not generate a response from the SDSIO-Server.</p>
+<pre><code class="language-txt">| WORD | WORD     | WORD       | WORD      |
+&gt;  6   | Set Mask | Clear Mask | Play Step |
+|******|**********|************|***********|
+</code></pre>
+<p>The <code>Play Step</code> field accepts a zero-based step number or the special all-steps value:</p>
+<ul>
+<li><code>0</code> to <code>N - 1</code>: select one of the <code>N</code> configured <code>play:</code> steps (<code>0</code> selects the first step).</li>
+<li><code>0xFFFFFFFF</code>: select all configured <code>play:</code> steps.</li>
+</ul>
+<p>Selecting a <code>Play Step</code> does not start playback by itself. To select and start a play step, set the <code>SDS_FLAG_START</code> and <code>SDS_FLAG_PLAYBACK</code> bits in <code>Set Mask</code> together with the desired <code>Play Step</code> value.
+When <code>Play Step</code> is <code>0xFFFFFFFF</code>, the SDSIO-Server automatically starts each subsequent step after the previous step completes.</p>
+<p><strong>SDSIO_MON_INFO</strong></p>
+<p>The Message with ID = <strong>7</strong> (SDSIO_MON_INFO) contains status information received by the SDSIO-Server from the firmware,
+including sdsFlags, sdsIdleRate, and error information.
+The message is sent to the Monitor program whenever the SDSIO-Server receives updated information from the firmware,
+as well as upon the initial connection to the Monitor program.</p>
+<ul>
+<li><code>sdsFlags</code> is the current value of that global variable in the firmware.</li>
+<li><code>sdsIdleRate</code> is the current value of that global variable in the firmware, value 0xFFFFFFFF indicates that idle rate information is not valid.</li>
+<li><code>Error Len</code> specifies the size of the <code>Error Data</code>, value 0 indicates that no error occurred in the firmware.</li>
+</ul>
+<pre><code class="language-txt">| WORD | WORD     | WORD        | WORD      |++++++++++++|
+&lt;  7   | sdsFlags | sdsIdleRate | Error Len | Error Data |
+|******|**********|*************|***********|++++++++++++|
+</code></pre>
+<p><code>Error Data</code> contains the information from <code>sdsError</code> global structure and has the following format.</p>
+<pre><code class="language-txt">| WORD   | WORD |+++++++++++++++++++|
+| Status | Line | Filename (string) |
+|********|******|+++++++++++++++++++|
+</code></pre>
+<p><strong>SDSIO_MON_SHUTDOWN</strong></p>
+<p>The Command with ID = <strong>8</strong> (SDSIO_MON_SHUTDOWN) is used by the Monitor program to request the SDSIO-Server to complete any ongoing operations,
+signal to the firmware that it will stop operating, and shut down gracefully.</p>
+<pre><code class="language-txt">| WORD | WORD | WORD | WORD |
+&gt;  8   |  0   |  0   |  0   |
+|******|******|******|******|
+</code></pre>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>When shutdown is initiated, all data streams will be closed by the SDSIO-Server. Ideally it should be initiated when the user application has completed playback or recording and closed all data streams.</p>
+</div>
+<h2 id="sdsio-message-sequence">SDSIO Message Sequence</h2>
+<p>This section describes the states and the message sequence of the SDS framework when using the <a href="utilities.html#sdsio-server">SDSIO-Server</a>.
+It contains the following threads that execute on the target.</p>
+<ul>
+<li><strong>sdsControlThread</strong>: Control thread that organizes the overall execution.</li>
+<li><strong>AlgorithmThread</strong>: Executes the algorithm under test.</li>
+<li><strong>sdsThread</strong>: SDS worker thread.</li>
+<li><strong>SDSIO-Server</strong>: SDSIO-Server running on the host computer.</li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<ul>
+<li>The command <code>SDSIO_CMD_FLAGS</code> is sent asynchronously by the SDSIO-Server.</li>
+</ul>
+</div>
+<p>The <code>sdsControlThread</code> handles a state machine with the following states:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">States</th>
+<th style="text-align: left;">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">SDS_STATE_INACTIVE</td>
+<td style="text-align: left;">Streaming is not active; waiting for flag info from SDSIO-Server</td>
+</tr>
+<tr>
+<td style="text-align: left;">SDS_STATE_CONNECTED</td>
+<td style="text-align: left;">Device (client) is connected to SDSIO-Server (host), but streaming is not active</td>
+</tr>
+<tr>
+<td style="text-align: left;">SDS_STATE_START</td>
+<td style="text-align: left;">Request to start streaming, open streams and get ready for read/write operations</td>
+</tr>
+<tr>
+<td style="text-align: left;">SDS_STATE_ACTIVE</td>
+<td style="text-align: left;">Streaming is active</td>
+</tr>
+<tr>
+<td style="text-align: left;">SDS_STATE_STOP_REQ</td>
+<td style="text-align: left;">Request to stop streaming and close open streams</td>
+</tr>
+<tr>
+<td style="text-align: left;">SDS_STATE_STOP_DONE</td>
+<td style="text-align: left;">Streaming has stopped</td>
+</tr>
+<tr>
+<td style="text-align: left;">SDS_STATE_END</td>
+<td style="text-align: left;">Request to end streaming (e.g., no more playback data is available)</td>
+</tr>
+<tr>
+<td style="text-align: left;">SDS_STATE_RESET</td>
+<td style="text-align: left;">Request to reset the device</td>
+</tr>
+</tbody>
+</table>
+<p>The following flowcharts show the state transition in context with the messages that are exchanged with the <code>SDSIO-Server</code>.</p>
+<p><strong>Connect flowchart</strong></p>
+<div class="mermaid">sequenceDiagram
+    participant sdsControlThread
+    activate sdsControlThread
+
+    participant Server as SDSIO-Server&lt;br/&gt;(host)
+
+    Note over sdsControlThread: sdsInit
+    Note right of sdsControlThread: SDS_STATE_INACTIVE 
+    loop every 100 ms
+      Note over sdsControlThread: sdsExchange
+      activate Server
+      Server--&gt;&gt;sdsControlThread: SDSIO_CMD_FLAGS: set SDS_FLAG_ALIVE
+      sdsControlThread--&gt;&gt;Server: SDSIO_CMD_INFO
+    end
+    Note right of sdsControlThread: SDS_STATE_CONNECTED 
+    deactivate sdsControlThread
+    deactivate Server
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<ul>
+<li>When the command <code>SDSIO_CMD_FLAGS</code> sets SDS_FLAG_ALIVE, the <code>sdsControlThread</code> transitions to SDS_STATE_CONNECTED.</li>
+<li>When <code>SDSIO_CMD_INFO</code> is sent more than 10 times without a <code>SDSIO_CMD_FLAGS</code> response, the <code>sdsControlThread</code> transitions into the SDS_STATE_INACTIVE.</li>
+</ul>
+</div>
+<p><strong>Recording start flowchart</strong></p>
+<div class="mermaid">sequenceDiagram
+    participant sdsControlThread
+    activate sdsControlThread
+    participant AlgorithmThread
+    activate AlgorithmThread
+    participant SDSIO as sdsThread
+    activate SDSIO
+    participant Server as SDSIO-Server&lt;br/&gt;(host)
+    activate Server
+
+    Note right of sdsControlThread: SDS_STATE_CONNECTED 
+
+    loop every 100 ms
+      Note over sdsControlThread: sdsExchange
+      Server-&gt;&gt;sdsControlThread: SDSIO_CMD_FLAGS
+      sdsControlThread-&gt;&gt;Server: SDSIO_CMD_INFO
+    end
+
+    Server--&gt;&gt;sdsControlThread: SDSIO_CMD_FLAGS: set SDS_FLAG_START
+    Note right of sdsControlThread: SDS_STATE_START
+
+    Note over sdsControlThread: sdsOpen&lt;br/&gt;(all streams)
+    sdsControlThread-&gt;&gt;Server: SDSIO_CMD_OPEN
+    Server-&gt;&gt;sdsControlThread: Response
+
+    Note right of sdsControlThread: SDS_STATE_ACTIVE
+
+    loop periodic
+        Note over AlgorithmThread: sdsWrite
+        AlgorithmThread-&gt;&gt;SDSIO: Buffered data reached or crossed threshold
+        loop send all data from buffer
+            SDSIO-&gt;&gt;Server: SDSIO_CMD_WRITE
+        end
+    end
+
+    deactivate sdsControlThread
+    deactivate AlgorithmThread
+    deactivate SDSIO
+    deactivate Server
+</div>
+<p><strong>Recording stop flowchart</strong></p>
+<div class="mermaid">sequenceDiagram
+    participant sdsControlThread
+    activate sdsControlThread
+
+    participant AlgorithmThread
+    activate AlgorithmThread
+    participant SDSIO as sdsThread
+    activate SDSIO
+    participant Server as SDSIO-Server&lt;br/&gt;(host)
+    activate Server
+
+    Note right of sdsControlThread: SDS_STATE_ACTIVE 
+
+    loop every 100 ms
+      Note over sdsControlThread: sdsExchange
+      Server-&gt;&gt;sdsControlThread: SDSIO_CMD_FLAGS
+      sdsControlThread-&gt;&gt;Server: SDSIO_CMD_INFO
+    end
+
+    Server--&gt;&gt;sdsControlThread: SDSIO_CMD_FLAGS: clear SDS_FLAG_START
+    Note right of sdsControlThread: SDS_STATE_STOP_REQ
+    loop send all data from buffer
+        SDSIO-&gt;&gt;Server: SDSIO_CMD_WRITE
+    end
+    Note right of sdsControlThread: SDS_STATE_STOP_DONE
+
+    Note over sdsControlThread: sdsClose&lt;br/&gt;(all streams)
+    sdsControlThread-&gt;&gt;Server: SDSIO_CMD_CLOSE
+    Note right of sdsControlThread: SDS_STATE_CONNECTED
+
+    deactivate AlgorithmThread
+    deactivate SDSIO
+    deactivate Server
+    deactivate sdsControlThread
+</div>
+<p><strong>Playback flowchart</strong></p>
+<div class="mermaid">sequenceDiagram
+    participant sdsControlThread
+    activate sdsControlThread
+    participant AlgorithmThread
+    activate AlgorithmThread
+    participant SDSIO as sdsThread
+    activate SDSIO
+    participant Server as SDSIO-Server&lt;br/&gt;(host)
+    activate Server
+
+    Note right of sdsControlThread: SDS_STATE_CONNECTED 
+
+    loop every 100 ms
+      Note over sdsControlThread: sdsExchange
+      Server-&gt;&gt;sdsControlThread: SDSIO_CMD_FLAGS
+      sdsControlThread-&gt;&gt;Server: SDSIO_CMD_INFO
+    end
+
+    Server--&gt;&gt;sdsControlThread: SDSIO_CMD_FLAGS: set SDS_FLAG_START and SDS_FLAG_PLAYBACK
+    Note right of sdsControlThread: SDS_STATE_START
+
+    Note over sdsControlThread: sdsOpen&lt;br/&gt;(all streams)
+    sdsControlThread-&gt;&gt;Server: SDSIO_CMD_OPEN
+    Server-&gt;&gt;sdsControlThread: Response
+
+    loop read data until threshold is reached
+        sdsControlThread-&gt;&gt;Server: SDSIO_CMD_READ
+        Server-&gt;&gt;sdsControlThread: Data
+    end
+
+    Note right of sdsControlThread: SDS_STATE_ACTIVE
+
+    loop periodic
+        Note over AlgorithmThread: sdsRead
+        AlgorithmThread-&gt;&gt;SDSIO: Buffer data falls below threshold
+        loop read data to fill the buffer
+            SDSIO-&gt;&gt;Server: SDSIO_CMD_READ
+            Server--&gt;&gt;SDSIO: Data
+        end
+    end
+
+    Server--&gt;&gt;SDSIO: No more data
+
+    Server-&gt;&gt;AlgorithmThread: End of Stream (EOS)
+    Note over AlgorithmThread: sdsRead = SDS_EOS
+
+    AlgorithmThread-&gt;&gt;sdsControlThread: End of Stream (EOS)
+    Note right of sdsControlThread: SDS_STATE_STOP_REQ
+    Note right of sdsControlThread: SDS_STATE_STOP_DONE
+
+    Note over sdsControlThread: sdsClose&lt;br/&gt;(all streams)
+    sdsControlThread-&gt;&gt;Server: SDSIO_CMD_CLOSE
+    Note right of sdsControlThread: SDS_STATE_CONNECTED
+
+    deactivate sdsControlThread
+    deactivate AlgorithmThread
+    deactivate SDSIO
+    deactivate Server
+</div>
+</div>
+</div><footer>
+<div aria-label="Footer Navigation" class="rst-footer-buttons" role="navigation">
+<a class="btn btn-neutral float-left" href="overview.html" title="Overview"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+<a class="btn btn-neutral float-right" href="yaml.html" title="SDS YAML Files">Next <span class="icon icon-circle-arrow-right"></span></a>
+</div>
+<hr/>
+<div role="contentinfo">
+<!-- Copyright etc -->
+</div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+</div>
+</div>
+</section>
+</div>
+<div aria-label="Versions" class="rst-versions" role="note">
+<span class="rst-current-version" data-toggle="rst-current-version">
+<span>
+<a class="fa fa-github" href="https://github.com/ARM-software/SDS-Framework" style="color: #fcfcfc"> GitHub</a>
+</span>
+<span><a href="overview.html" style="color: #fcfcfc">« Previous</a></span>
+<span><a href="yaml.html" style="color: #fcfcfc">Next »</a></span>
+</span>
+</div>
+<script src="js/jquery-3.6.0.min.js"></script>
+<script>var base_url = ".";</script>
+<script src="js/theme_extra.js"></script>
+<script src="js/theme.js"></script>
+<script src="search/main.js"></script>
+<script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+<script type="module">import mermaid from "https://unpkg.com/mermaid@10.4.0/dist/mermaid.esm.min.mjs";
+mermaid.initialize({});</script></body>
+</html>
