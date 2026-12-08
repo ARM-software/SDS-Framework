@@ -26,9 +26,8 @@ used for a single inference. The inference itself is executed by the `ExecuteAlg
 
 Two additional functions are also provided:
 
-- `DiscardInputData`: used during playback to discard incoming live input data, since the actual input is read from the SDS file.
-- `ResetAlgorithm`: called before each playback run to reset internal states, memory buffers, and results from previous inferences,
-  ensuring a clean start for the new playback session.
+- `DiscardInputData`: is used during playback to discard incoming live input data, since the actual input is read from the SDS file.
+- `ResetAlgorithm`: is called before each recording or playback run to reset the algorithm’s internal state, clear its buffers, and discard previous inference results.
 
 ```mermaid
 sequenceDiagram

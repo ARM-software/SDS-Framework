@@ -29,12 +29,12 @@ solution:
         - SDSIO-Layer: $SolutionDir()$/sdsio/fvp/sdsio_fvp.clayer.yml
       target-set:
         - set:
-          images:
-            - project-context: DataTest.Debug
           debugger:
             name: Arm-FVP
             model: FVP_Corstone_SSE-300_Ethos-U55
             config-file: Board/Corstone-300/fvp_config_u55.txt
+          images:
+            - project-context: DataTest.Debug
 
     - type: SSE-320-U85
       board: SSE-320
@@ -46,12 +46,12 @@ solution:
         - SDSIO-Layer: $SolutionDir()$/sdsio/fvp/sdsio_fvp.clayer.yml
       target-set:
         - set:
-          images:
-            - project-context: DataTest.Debug
           debugger:
             name: Arm-FVP
             model: FVP_Corstone_SSE-320
             config-file: Board/Corstone-320/fvp_config.txt
+          images:
+            - project-context: DataTest.Debug
 
   # List of different build configurations.
   build-types:
