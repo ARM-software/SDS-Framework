@@ -139,9 +139,8 @@
 used for a single inference. The inference itself is executed by the <code>ExecuteAlgorithm</code> function.</p>
 <p>Two additional functions are also provided:</p>
 <ul>
-<li><code>DiscardInputData</code>: used during playback to discard incoming live input data, since the actual input is read from the SDS file.</li>
-<li><code>ResetAlgorithm</code>: called before each playback run to reset internal states, memory buffers, and results from previous inferences,
-  ensuring a clean start for the new playback session.</li>
+<li><code>DiscardInputData</code>: is used during playback to discard incoming live input data, since the actual input is read from the SDS file.</li>
+<li><code>ResetAlgorithm</code>: is called before each recording or playback run to reset the algorithm’s internal state, clear its buffers, and discard previous inference results.</li>
 </ul>
 <div class="mermaid">sequenceDiagram
     participant sdsControlThread
