@@ -226,10 +226,24 @@ def createWAV(filename):
     except Exception as e:
         sys.exit(f"Error in createWAV(): {e}")
 
+# Number of elements that one value occupies in a content record.
+# `dim-x` and `dim-y` describe a C array of type name[dim-y][dim-x].
+def valueElementCount(value):
+    return int(value.get("dim-x", 1)) * int(value.get("dim-y", 1))
+
+
+# Size in bytes of one content record, including array dimensions
+def recordSize(meta_data):
+    data_types = [getDataType(value["type"]) * valueElementCount(value) for value in meta_data]
+    return calcsize("=" + "".join(data_types))
+
+
 def prepareData(meta_data, raw_data, data_manipulation):
     sensor_data = [[] for _ in meta_data]
 
-    data_types = [getDataType(channel["type"]) for channel in meta_data]
+    # Repeat each data type once per array element so that a record unpacks
+    # to `dim-x * dim-y` values for every array-valued entry.
+    data_types = [getDataType(channel["type"]) * valueElementCount(channel) for channel in meta_data]
     sample_format = "=" + "".join(data_types)
     sample_size = calcsize(sample_format)
 
@@ -241,11 +255,16 @@ def prepareData(meta_data, raw_data, data_manipulation):
 
     n_samples = len(raw_data) // sample_size
 
+    # Map each unpacked element back to the value that describes it.
+    channel_index = [channel_idx for channel_idx, channel in enumerate(meta_data)
+                     for _ in range(valueElementCount(channel))]
+
     for sample_idx in range(n_samples):
         offset = sample_idx * sample_size
         sample = unpack(sample_format, raw_data[offset:offset + sample_size])
 
-        for channel_idx, value in enumerate(sample):
+        for element_idx, value in enumerate(sample):
+            channel_idx = channel_index[element_idx]
             channel = meta_data[channel_idx]
 
             if data_manipulation:
@@ -266,15 +285,26 @@ def write_SDS_SimpleCSV(args, data, meta_data, sample_frequency, tick_frequency)
 
     # Generate columns for each value in each record of a block
     csv_header = ['timeslot']
+    elements = [valueElementCount(value) for value in meta_data]
     # max_block_content_cnt is maximum number of times that content described by metadata can fit into largest data block
     max_block_content_cnt = 1
     if sample_frequency is None and data["data_size"]:
-        record_size = calcsize("=" + "".join(getDataType(value["type"]) for value in meta_data))
+        record_size = recordSize(meta_data)
         max_block_content_cnt = max(1, max(data["data_size"]) // record_size)
-    for i in range(max_block_content_cnt):
-        for value in meta_data:
-            value_name = value["value"]
-            csv_header.append(f"{value_name}_{i}" if max_block_content_cnt > 1 else value_name)
+    if sample_frequency is None:
+        for i in range(max_block_content_cnt):
+            for value, count in zip(meta_data, elements):
+                for element_idx in range(count):
+                    value_name = value["value"]
+                    suffix = f"_{i}" if max_block_content_cnt > 1 else ""
+                    if count > 1:
+                        suffix += f"_{element_idx}"
+                    csv_header.append(value_name + suffix)
+    else:
+        for value, count in zip(meta_data, elements):
+            for element_idx in range(count):
+                value_name = value["value"]
+                csv_header.append(value_name if count == 1 else f"{value_name}_{element_idx}")
 
     # Write header to CSV file
     writer.writerow(csv_header)
@@ -312,12 +342,12 @@ def write_SDS_SimpleCSV(args, data, meta_data, sample_frequency, tick_frequency)
                 else:
                     duration = timeslot[cnt] - timeslot[cnt - 1] if cnt else 0
                 n_samples = max(1, round(duration * sample_frequency))
-                record_row = [[""] * n_samples for _ in meta_data]
+                record_row = [[""] * (n_samples * count) for count in elements]
         else:
             if data_size[cnt] < (max_block_content_cnt * record_size):
                 empty_objects = max_block_content_cnt - (data_size[cnt] // record_size)
-                for values in record_row:
-                    values.extend([""] * empty_objects)
+                for channel_idx, values in enumerate(record_row):
+                    values.extend([""] * (empty_objects * elements[channel_idx]))
 
         csv_timeslot = timeslot[cnt]
         # Normalize output timeslots
@@ -329,14 +359,18 @@ def write_SDS_SimpleCSV(args, data, meta_data, sample_frequency, tick_frequency)
             # when timeslots are between selected boundaries
             if (csv_start_timeslot is None) or (csv_timeslot >= csv_start_timeslot):
                 if (csv_stop_timeslot is None) or (csv_timeslot < csv_stop_timeslot):
-                    tmp_record_row = [record_row[value_index][i] for i in range(len(record_row[0])) for value_index in range(len(meta_data))]
+                    tmp_record_row = []
+                    for i in range(max_block_content_cnt):
+                        for channel_idx in range(len(meta_data)):
+                            count = elements[channel_idx]
+                            tmp_record_row.extend(record_row[channel_idx][i * count:(i + 1) * count])
                     writer.writerow([float(csv_timeslot)] + (tmp_record_row or [""] * (len(csv_header) - 1)))
                 else:
                     break
             cnt += 1
             continue
         # Get number of samples in this record
-        n_samples = len(record_row[0])
+        n_samples = len(record_row[0]) // elements[0]
         # Interpolate timeslots if there is more than one data point in this record
         if sample_frequency is not None and n_samples > 1:
             # Reuse previous time difference to interpolate timeslots for final record
@@ -361,7 +395,10 @@ def write_SDS_SimpleCSV(args, data, meta_data, sample_frequency, tick_frequency)
             # when timeslots are between selected boundaries
             if (csv_start_timeslot is None) or (sample_time >= csv_start_timeslot):
                 if (csv_stop_timeslot is None) or (csv_stop_timeslot > sample_time):
-                    tmp_record_row = [record_row[i][sample_idx] for i in range(len(record_row))]
+                    tmp_record_row = []
+                    for channel_idx in range(len(meta_data)):
+                        count = elements[channel_idx]
+                        tmp_record_row.extend(record_row[channel_idx][sample_idx * count:(sample_idx + 1) * count])
                     writer.writerow([float(sample_time)] + tmp_record_row)
                 else:
                     break
