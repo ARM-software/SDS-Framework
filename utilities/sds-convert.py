@@ -125,7 +125,7 @@ def requireValueMetadata(meta_data, convert_format):
 
 def requireValueMetadataMap(meta_data, convert_format):
     for stream_name in meta_data:
-        requireValueMetadata(meta_data[stream_name], convert_format)
+        requireValueMetadata(meta_data[stream_name]["content"], convert_format)
 
 # Convert C style data type to Python style
 def getDataType(data_type):
@@ -339,16 +339,17 @@ def write_SDS_SimpleCSV(args, data, meta_data, sample_frequency, tick_frequency)
 
         # For temporal samples (if sampling-frequency is given)
         #   - for zero-size data blocks generate expected number of empty samples
+        #   - if header exists do not generate empty samples
         # For non-temporal samples (if sampling-frequency is not given)
         #   - extend data records containing less than maximum number of objects to maximum number of objects
-        if sample_frequency is not None:
+        if sample_frequency is not None and header_size == 0:
             if data_size[cnt] == 0:
                 if cnt < cnt_max - 1:
                     duration = timeslot[cnt + 1] - timeslot[cnt]
                 else:
                     duration = timeslot[cnt] - timeslot[cnt - 1] if cnt else 0
                 n_samples = max(1, round(duration * sample_frequency))
-                record_row = [[""] * n_samples for _ in meta_data]
+                record_row = ([], [[""] * n_samples for _ in record_row[1]])
         else:
             if data_size[cnt] < header_size + (max_content_cnt * content_size):
                 empty_objects = max_content_cnt - ((data_size[cnt] - header_size) // content_size)
@@ -370,7 +371,7 @@ def write_SDS_SimpleCSV(args, data, meta_data, sample_frequency, tick_frequency)
             cnt += 1
             continue
         # Get number of samples in this record
-        n_samples = (len(raw_data) - header_size) // content_size
+        n_samples = len(record_row[1][0]) if record_row[1] else 0
         # Interpolate timeslots if there is more than one data point in this record
         if sample_frequency is not None and n_samples > 1:
             # Reuse previous time difference to interpolate timeslots for final record
@@ -464,7 +465,7 @@ def write_SDS_QeexoV2CSV(args, data, meta_data):
             data[sensor]["raw_data"] = data[sensor]["raw_data"][n_bytes:]
 
             # Convert raw data according to description in meta data
-            content_data = prepareData(meta_data[sensor], raw_data, data_manipulation=False)
+            _, content_data = prepareData(meta_data[sensor], raw_data, data_manipulation=False)
 
             # Group every n-th element of each channel into a list
             csv_data = []
@@ -931,7 +932,7 @@ def main():
                 # Only used for one sensor
                 if (len(args.yaml) > 1) or (len(sds_files) > 1):
                     sys.exit("Audio WAV file format only supports 1 metadata and 1 SDS file")
-                audio_meta, sample_frequency = getAudioMetadata(meta_data[sensor_name[0]], sensor_frequency[sensor_name[0]])
+                audio_meta, sample_frequency = getAudioMetadata(meta_data[sensor_name[0]]["content"], sensor_frequency[sensor_name[0]])
                 createWAV(filename)
                 write_SDS_AudioWAV(data[sensor_name[0]], audio_meta, sample_frequency)
         else:
@@ -947,7 +948,7 @@ def main():
                 if (len(args.yaml) > 1) or (len(sds_files) > 1):
                     sys.exit("Video MP4 file format only supports 1 metadata and 1 SDS file")
                 sample_frequency = requireSampleFrequency(sensor_frequency[sensor_name[0]], "Video MP4")
-                write_SDS_VideoMP4(filename, sample_frequency, data[sensor_name[0]], meta_data[sensor_name[0]])
+                write_SDS_VideoMP4(filename, sample_frequency, data[sensor_name[0]], meta_data[sensor_name[0]]["content"])
         else:
             sys.exit('MP4 to SDS conversion is not supported.')
 
