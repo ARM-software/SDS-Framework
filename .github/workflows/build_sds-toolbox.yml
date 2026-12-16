@@ -99,6 +99,7 @@ jobs:
       - name: Prepare archive name
         run: |
           version=$(git describe --tags --always)
+          version=${version#v}
           echo "ARCHIVE_NAME=$PACKAGE_DIR-$version" >> "$GITHUB_ENV"
 
       - name: Create platform archive
