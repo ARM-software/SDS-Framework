@@ -1,6 +1,10 @@
 name: Build SDS-Toolbox
 
 on:
+  pull_request:
+    paths:
+      - .github/workflows/build_sds-toolbox.yml
+      - 'utilities/**'
   workflow_dispatch:
     inputs:
       trigger_extension_build:
