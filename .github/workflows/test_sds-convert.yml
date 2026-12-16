@@ -42,6 +42,7 @@ jobs:
           - { sample: multi_frame.0.sds,   metadata: multi_frame.sds.yml,   format: csv,       output: multi_frame.0.csv }
           - { sample: no_metadata.0.sds,   metadata: no_metadata.sds.yml,   format: csv,       output: no_metadata.0.csv }
           - { sample: obj_det.0.sds,       metadata: obj_det.sds.yml,       format: csv,       output: obj_det.0.csv }
+          - { sample: obj_det_head.0.sds,  metadata: obj_det_head.sds.yml,  format: csv,       output: obj_det_head.0.csv }
           - { sample: precision.0.sds,     metadata: precision.sds.yml,     format: csv,       output: precision.0.csv }
           - { sample: single_record.0.sds, metadata: single_record.sds.yml, format: csv,       output: single_record.0.csv }
           - { sample: temperature.0.sds,   metadata: temperature.sds.yml,   format: csv,       output: temperature.0.csv }
@@ -55,6 +56,7 @@ jobs:
           - { sample: Test_Out.2.sds,      metadata: Test_Out.sds.yml,      format: csv,       output: Test_Out.2.csv }
           - { sample: Test_Out.3.sds,      metadata: Test_Out.sds.yml,      format: csv,       output: Test_Out.3.csv }
           - { sample: Test_Out.4.sds,      metadata: Test_Out.sds.yml,      format: csv,       output: Test_Out.4.csv }
+          - { sample: ToF.0.sds,           metadata: ToF.sds.yml,           format: csv,       output: ToF.0.csv }
 
     steps:
       - name: Check out SDS Framework
