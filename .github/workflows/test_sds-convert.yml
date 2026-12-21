@@ -123,11 +123,6 @@ jobs:
             -o "${RUNNER_TEMP}/${{ matrix.output }}" \
             -y "sds-sample-data/${{ matrix.metadata }}"
 
-      - name: Verify ${{ matrix.output }} is nonempty
-        shell: bash
-        run: |
-          test -s "${RUNNER_TEMP}/${{ matrix.output }}"
-
       - name: Compare ${{ matrix.output }} with reference file
         shell: bash
         run: |
