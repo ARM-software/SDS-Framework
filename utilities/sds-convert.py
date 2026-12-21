@@ -33,7 +33,7 @@ except ImportError as err:
 except Exception as e:
     print(f"SDS-Convert: Exception: {type(e).__name__}")
 
-SDS_CONVERT_VERSION = "3.2.1"
+SDS_CONVERT_VERSION = "3.2.2"
 
 class RecordManager:
     def __init__(self):
@@ -78,19 +78,17 @@ class RecordManager:
         return data
 
 
-# Potential AutoML CSV V2 columns that are not sensors, and so should be ignored.
-EXCLUDE_QX_CSVV2_COLS = ('timeslot', 'index', 'event', 'label', 'data_type', 'seconds', 'recording_id', 'event_id')
-
 def getSampleFrequency(meta_data):
     if "sample-frequency" in meta_data:
         return meta_data["sample-frequency"]
     if "frequency" in meta_data:
+        # Support legacy name
         return meta_data["frequency"]
     return None
 
 def requireSampleFrequency(sample_frequency, convert_format):
     if sample_frequency is None:
-        sys.exit(f"Error: {convert_format} conversion requires `sample-frequency` or legacy `frequency` in the metadata file")
+        sys.exit(f"Error: {convert_format} conversion requires `sample-frequency` in the metadata file")
     if not sample_frequency > 0:
         sys.exit(f"Error: Sample frequency must be greater than 0 (f = {sample_frequency})")
     return sample_frequency
@@ -146,7 +144,7 @@ def getDataType(data_type):
     elif data_type == "double":
         d_type = "d"
     else:
-        print(f"Unknown data type: {data_type}\n")
+        print(f"Unknown data type: {data_type}, defaulting to uint32_t\n")
         d_type = "I"
 
     return d_type
@@ -197,6 +195,8 @@ def qeexoColumnName(sensor_name):
 
 # Open CSV file and read it's contents
 def readCSV(filename):
+    # Potential AutoML CSV V2 columns that are not sensors, and so should be ignored.
+    EXCLUDE_QX_CSVV2_COLS = ('timeslot', 'index', 'event', 'label', 'data_type', 'seconds', 'recording_id', 'event_id')
     global sensors, csv_data
 
     try:
@@ -217,7 +217,16 @@ def createCSV(filename):
     except Exception as e:
         sys.exit(f"Error in createCSV(): {e}")
 
-# Open CSV file and create writer
+# Open JSONL file for writing
+def createJSONL(filename):
+    global jsonl_file
+
+    try:
+        jsonl_file = open(f"{filename}.jsonl", "w", encoding="utf-8")
+    except Exception as e:
+        sys.exit(f"Error in createJSONL(): {e}")
+
+# Open WAV file for writing
 def createWAV(filename):
     global wave_file
 
@@ -226,38 +235,44 @@ def createWAV(filename):
     except Exception as e:
         sys.exit(f"Error in createWAV(): {e}")
 
-def prepareData(meta_data, raw_data, data_manipulation):
-    # Data block can contain header, which if specified in the metadata file, is repeated at start of each record
-    header_data = [[] for _ in meta_data.get("header",  [])] if isinstance(meta_data, dict) else []
+# Decodes one binary SDS data block into lists of values, using the metadata to interpret its layout
+def decodeDataBlock(meta_data, raw_data, apply_scale_offset):
+    # If the metadata file specifies a header, the data block must begin with that header
+    header_metadata = [header_item for header_item in meta_data.get("header", []) for _ in range(header_item.get("dim-x", 1) * header_item.get("dim-y", 1))]
+    header_data = [[] for _ in header_metadata]
     header_types = [getDataType(channel["type"]) * channel.get("dim-x", 1) * channel.get("dim-y", 1) for channel in meta_data.get("header",  [])]
     header_format = "=" + "".join(header_types)
     header_size = calcsize(header_format)
 
-    # Data block must contain Content which can be repeated multiple times (content_count), it actually represents a value-list group
+    # Data block may contain zero or more content groups; content_count is the number of content groups in the data block
     content_metadata = [content_item for content_item in meta_data.get("content", []) for _ in range(content_item.get("dim-x", 1) * content_item.get("dim-y", 1))]
     content_data = [[] for _ in content_metadata]
     content_types = [getDataType(channel["type"]) * channel.get("dim-x", 1) * channel.get("dim-y", 1) for channel in meta_data.get("content", [])]
     content_format = "=" + "".join(content_types)
     content_size = calcsize(content_format)
-    content_count = (len(raw_data) - header_size) // content_size
+    content_count = (len(raw_data) - header_size) // content_size if content_size > 0 else 0
 
     if content_size == 0:
-        return content_data
+        raise ValueError(f"Metadata content must not be empty")
 
     if len(raw_data) < header_size:
-        raise ValueError(f"Data block size ({len(raw_data)}) is smaller then the header size ({header_size})")
+        print(f"Invalid data block size ({len(raw_data)} bytes). Header requires {header_size} bytes.")
+        return header_data, content_data
 
     if (len(raw_data) - header_size) % content_size != 0:
-        raise ValueError(f"Data block size excluding the header ({len(raw_data) - header_size}) is not a multiple of the content size ({content_size})")
+        print(f"Invalid data block size ({len(raw_data)} bytes). Expected a {header_size}-byte header followed by zero or more {content_size}-byte groups.")
+        return header_data, content_data
 
     # Decode header data according to metadata file
     if header_size != 0:
-        header_offset = 0
         header = unpack(header_format, raw_data[:header_size])
 
         for header_item_idx, value in enumerate(header):
-            header_item = meta_data["header"][header_item_idx]
             header_data[header_item_idx].append(value)
+
+    # If data block contains only header or 0 data besides 
+    if (len(raw_data) - header_size) == 0:
+        return header_data, content_data
 
     # Decode content data according to metadata file, and apply scale and offset to values if specified
     for content_idx in range(content_count):
@@ -265,7 +280,7 @@ def prepareData(meta_data, raw_data, data_manipulation):
         content = unpack(content_format, raw_data[content_offset:content_offset + content_size])
 
         for content_item_idx, value in enumerate(content):
-            if data_manipulation:
+            if apply_scale_offset == True:
                 content_item = content_metadata[content_item_idx]
                 value_scale = content_item.get("scale", 1)
                 value_offset = content_item.get("offset", 0)
@@ -275,9 +290,8 @@ def prepareData(meta_data, raw_data, data_manipulation):
 
     return header_data, content_data
 
-# Write data to CSV file, simple format
-# Only supports one sensor at a time
-def write_SDS_SimpleCSV(args, data, meta_data, sample_frequency, tick_frequency):
+# Decode SDS data and write it to CSV file.
+def write_SDS_to_CSV(args, data, meta_data, sample_frequency, tick_frequency):
     normalize = args.normalize
     csv_start_timeslot = args.start_timeslot
     csv_stop_timeslot = args.stop_timeslot
@@ -335,7 +349,7 @@ def write_SDS_SimpleCSV(args, data, meta_data, sample_frequency, tick_frequency)
         data["raw_data"] = data["raw_data"][data_size[cnt]:]
 
         # Convert raw data according to description in meta data
-        record_row = prepareData(meta_data, raw_data, data_manipulation=True)
+        record_row = decodeDataBlock(meta_data, raw_data, apply_scale_offset=True)
 
         # For temporal samples (if sampling-frequency is given)
         #   - for zero-size data blocks generate expected number of empty samples
@@ -364,8 +378,8 @@ def write_SDS_SimpleCSV(args, data, meta_data, sample_frequency, tick_frequency)
             # when timeslots are between selected boundaries
             if (csv_start_timeslot is None) or (csv_timeslot >= csv_start_timeslot):
                 if (csv_stop_timeslot is None) or (csv_timeslot < csv_stop_timeslot):
-                    tmp_record_row = ([value for values in record_row[0] for value in values] if header_size else []) + [values[i] if i < len(values) else "" for i in range(max_content_cnt) for values in record_row[1]]
-                    writer.writerow([float(csv_timeslot)] + (tmp_record_row or [""] * (len(csv_header) - 1)))
+                    csv_row = ([value for values in record_row[0] for value in values] if header_size else []) + [values[i] if i < len(values) else "" for i in range(max_content_cnt) for values in record_row[1]]
+                    writer.writerow([float(csv_timeslot)] + (csv_row or [""] * (len(csv_header) - 1)))
                 else:
                     break
             cnt += 1
@@ -396,13 +410,134 @@ def write_SDS_SimpleCSV(args, data, meta_data, sample_frequency, tick_frequency)
             # when timeslots are between selected boundaries
             if (csv_start_timeslot is None) or (sample_time >= csv_start_timeslot):
                 if (csv_stop_timeslot is None) or (csv_stop_timeslot > sample_time):
-                    tmp_record_row = [value for values in record_row[0] for value in values] + [values[sample_idx] if sample_idx < len(values) else "" for values in record_row[1]]
-                    writer.writerow([float(sample_time)] + tmp_record_row)
+                    csv_row = [value for values in record_row[0] for value in values] + [values[sample_idx] if sample_idx < len(values) else "" for values in record_row[1]]
+                    writer.writerow([float(sample_time)] + csv_row)
                 else:
                     break
         cnt += 1
 
     csv_file.close()
+
+
+# Decode SDS data and write it to JSONL file.
+def write_SDS_to_JSONL(args, data, meta_data, sample_frequency, tick_frequency):
+    normalize = args.normalize
+    jsonl_start_timeslot = args.start_timeslot
+    jsonl_stop_timeslot = args.stop_timeslot
+
+    # Create a json field by using metadata and values
+    def create_jsonl_field(metadata, decoded, sample_idx):
+        jsonl_field = {}
+        object_idx = 0
+        for value in metadata:
+            dim_x = value.get("dim-x", 1)
+            dim_y = value.get("dim-y", 1)
+            objects = decoded[object_idx:object_idx + dim_x * dim_y]
+            object_idx += dim_x * dim_y
+            values = [object[sample_idx] if sample_idx < len(object) else "" for object in objects]
+            values.extend([""] * (dim_x * dim_y - len(values)))
+            if "dim-y" in value:
+                jsonl_field[value["value"]] = [values[y * dim_x:(y + 1) * dim_x] for y in range(dim_y)]
+            elif "dim-x" in value:
+                jsonl_field[value["value"]] = values
+            else:
+                jsonl_field[value["value"]] = values[0]
+        return jsonl_field
+
+    # Calculate header size
+    header_size = calcsize("=" + "".join(getDataType(channel["type"]) * channel.get("dim-x", 1) * channel.get("dim-y", 1) for channel in meta_data.get("header", [])))
+
+    # Convert ticks to seconds
+    timeslot = [t / tick_frequency for t in data["timeslot"]]
+    data_size = data["data_size"]
+
+    cnt = 0
+    cnt_max = len(timeslot)
+
+    while True:
+        # Break while loop if end of file is reached
+        if cnt == cnt_max:
+            break
+
+        # Extract one data block and remove it from buffer so next loop cycle uses next data block
+        raw_data  = data["raw_data"][:data_size[cnt]]
+        data["raw_data"] = data["raw_data"][data_size[cnt]:]
+
+        # Convert raw data according to description in meta data
+        record_row = decodeDataBlock(meta_data, raw_data, apply_scale_offset=True)
+
+        # For temporal samples (if sampling-frequency is given)
+        #   - for zero-size data blocks generate expected number of empty samples
+        #   - if header exists do not generate empty samples
+        if sample_frequency is not None and header_size == 0:
+            if data_size[cnt] == 0:
+                if cnt < cnt_max - 1:
+                    duration = timeslot[cnt + 1] - timeslot[cnt]
+                else:
+                    duration = timeslot[cnt] - timeslot[cnt - 1] if cnt else 0
+                n_samples = max(1, round(duration * sample_frequency))
+                record_row = ([], [[""] * n_samples for _ in record_row[1]])
+
+        jsonl_timeslot = timeslot[cnt]
+        # Normalize output timeslots
+        if normalize:
+            jsonl_timeslot -= timeslot[0]
+        # Without a sample frequency, records share the block timeslot
+        if sample_frequency is None:
+            # If start/stop timeslot parameters are specified, write header to output file
+            # when timeslots are between selected boundaries
+            if (jsonl_start_timeslot is None) or (jsonl_timeslot >= jsonl_start_timeslot):
+                if (jsonl_stop_timeslot is None) or (jsonl_timeslot < jsonl_stop_timeslot):
+                    jsonl_row = {"timeslot": float(jsonl_timeslot)}
+                    header = create_jsonl_field(meta_data.get("header", []), record_row[0], 0)
+                    if meta_data.get("header"):
+                        jsonl_row["header"] = [header] if header else []
+                    jsonl_row["content"] = []
+                    n_samples = len(record_row[1][0]) if record_row[1] else 0
+                    for i in range(n_samples):
+                        values = create_jsonl_field(meta_data.get("content", []), record_row[1], i)
+                        if values:
+                            jsonl_row["content"].append(values)
+                    jsonl_file.write(json.dumps(jsonl_row) + "\n")
+                else:
+                    break
+            cnt += 1
+            continue
+        # Get number of samples in this record
+        n_samples = len(record_row[1][0]) if record_row[1] else 0
+        # Interpolate timeslots if there is more than one data point in this record
+        if sample_frequency is not None and n_samples > 1:
+            # Reuse previous time difference to interpolate timeslots for final record
+            if cnt == (cnt_max-1):
+                if cnt == 0:
+                    jsonl_timeslot_next = jsonl_timeslot
+                else:
+                    jsonl_timeslot_next = jsonl_timeslot + (jsonl_timeslot - jsonl_timeslot_previous)
+            else:
+                jsonl_timeslot_next = timeslot[cnt + 1]
+                if normalize:
+                    jsonl_timeslot_next -= timeslot[0]
+            # Interpolate timeslots between current and next record, based on the number of
+            # data points in current record
+            sample_times = np.linspace(jsonl_timeslot, jsonl_timeslot_next,  n_samples + 1)[:-1]
+        else:
+            sample_times = [jsonl_timeslot]
+        jsonl_timeslot_previous = jsonl_timeslot
+        # Write generated JSONL row to output file
+        for sample_idx, sample_time in enumerate(sample_times):
+            # If start/stop timeslot parameters are specified, write to output file
+            # when timeslots are between selected boundaries
+            if (jsonl_start_timeslot is None) or (sample_time >= jsonl_start_timeslot):
+                if (jsonl_stop_timeslot is None) or (jsonl_stop_timeslot > sample_time):
+                    jsonl_row = {"timeslot": float(sample_time)}
+                    content = create_jsonl_field(meta_data.get("content", []), record_row[1], sample_idx)
+                    jsonl_row["content"] = [content] if content else []
+                    jsonl_file.write(json.dumps(jsonl_row) + "\n")
+                else:
+                    break
+        cnt += 1
+
+    jsonl_file.close()
 
 
 # Write data to CSV file using Qeexo V2 format
@@ -465,7 +600,7 @@ def write_SDS_QeexoV2CSV(args, data, meta_data):
             data[sensor]["raw_data"] = data[sensor]["raw_data"][n_bytes:]
 
             # Convert raw data according to description in meta data
-            _, content_data = prepareData(meta_data[sensor], raw_data, data_manipulation=False)
+            _, content_data = decodeDataBlock(meta_data[sensor], raw_data, apply_scale_offset=False)
 
             # Group every n-th element of each channel into a list
             csv_data = []
@@ -738,7 +873,7 @@ def main():
 
     subparsers = parser.add_subparsers(
         dest="convert_format",
-        metavar="{audio_wav,csv,qeexo_v2_csv,video}",
+        metavar="{audio_wav,csv,jsonl,qeexo_v2_csv,video}",
         title="conversion formats",
         description="Choose a format for file conversion",
         help="Use '<format> --help' for format-specific options",
@@ -762,7 +897,7 @@ def main():
 
     # CSV
     parser_csv = subparsers.add_parser("csv",
-                                       help="Convert SDS file to CSV file (single sensor)",
+                                       help="Convert SDS file to CSV file",
                                        description="Convert SDS file to CSV file with timeslots and data columns",
                                        formatter_class=formatter, add_help=False)
     # Keep the old command accepted without exposing it in generated help.
@@ -786,6 +921,31 @@ def main():
     parser_csv_optional.add_argument("--stop-timeslot", dest="stop_timeslot", metavar="<timeslot>",
                                      help="Stopping input data timeslot, in seconds (default: %(default)s)",
                                      type=float, default=None)
+
+    # JSONL
+    parser_jsonl = subparsers.add_parser("jsonl",
+                                         help="Convert SDS file to JSONL file",
+                                         description="Convert SDS file to JSONL file with timeslots and data columns",
+                                         formatter_class=formatter, add_help=False)
+    parser_jsonl_options = parser_jsonl.add_argument_group("options")
+    parser_jsonl_options.add_argument("-h", "--help", action="help",
+                                      help="Show this help message and exit")
+    parser_jsonl_required = parser_jsonl.add_argument_group("required")
+    parser_jsonl_required.add_argument("-i", dest="in_file", metavar="<input_file>",
+                                       help="Input file", type=in_file, required=True)
+    parser_jsonl_required.add_argument("-o", dest="out_file", metavar="<output_file>",
+                                       help="Output file", type=out_file, required=True)
+    parser_jsonl_required.add_argument("-y", dest="yaml", metavar="<yaml_file>",
+                                       help="YAML metadata file", required=True)
+    parser_jsonl_optional = parser_jsonl.add_argument_group("optional")
+    parser_jsonl_optional.add_argument("--normalize", dest="normalize",
+                                       help="Normalize timeslots so they start with 0", action="store_true")
+    parser_jsonl_optional.add_argument("--start-timeslot", dest="start_timeslot", metavar="<timeslot>",
+                                       help="Starting input data timeslot, in seconds (default: %(default)s)",
+                                       type=float, default=None)
+    parser_jsonl_optional.add_argument("--stop-timeslot", dest="stop_timeslot", metavar="<timeslot>",
+                                       help="Stopping input data timeslot, in seconds (default: %(default)s)",
+                                       type=float, default=None)
 
     # Qeexo V2 CSV
     parser_qeexo_v2_csv = subparsers.add_parser("qeexo_v2_csv",
@@ -908,13 +1068,12 @@ def main():
                     sys.exit(f"Invalid interval option: {args.interval} ms")
                 write_SDS_QeexoV2CSV(args, data, meta_data)
             elif args.convert_format == "csv":
-                # Only used for one sensor
                 if (len(args.yaml) > 1) or (len(sds_files) > 1):
                     sys.exit("CSV file format only supports 1 metadata and 1 SDS file")
                 requireValueMetadata(meta_data[sensor_name[0]]["content"], "CSV")
                 createCSV(filename)
-                write_SDS_SimpleCSV(args, data[sensor_name[0]], meta_data[sensor_name[0]],
-                                    sensor_frequency[sensor_name[0]], tick_frequency[sensor_name[0]])
+                write_SDS_to_CSV(args, data[sensor_name[0]], meta_data[sensor_name[0]],
+                                 sensor_frequency[sensor_name[0]], tick_frequency[sensor_name[0]])
         else:
             readCSV(filename)
 
@@ -922,6 +1081,17 @@ def main():
                 write_QeexoV2CSV_SDS(args.sds_index)
             elif args.convert_format == "csv":
                 sys.exit('CSV to SDS conversion is not supported.')
+
+    # JSONL
+    if args.convert_format == "jsonl":
+        if 'sds' in in_extension:
+            filename = other_files[0].split('.jsonl')[0]
+            if (len(args.yaml) > 1) or (len(sds_files) > 1):
+                sys.exit("JSONL file format only supports 1 metadata and 1 SDS file")
+            requireValueMetadata(meta_data[sensor_name[0]]["content"], "JSONL")
+            createJSONL(filename)
+            write_SDS_to_JSONL(args, data[sensor_name[0]], meta_data[sensor_name[0]],
+                               sensor_frequency[sensor_name[0]], tick_frequency[sensor_name[0]])
 
     # WAV
     elif "wav" in args.convert_format:

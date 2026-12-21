@@ -456,6 +456,7 @@ Mode                                  | Input format  | Output format | Stream t
 :-------------------------------------|:--------------|:--------------|:------------|:---------
 [`audio_wav`](#audio-wav)             | SDS           | WAV           | [Audio](yaml.md#audio-data-stream) | SDS export
 [`csv`](#csv)                         | SDS           | CSV           | [Value list](yaml.md#value-list-data-stream) | SDS export
+[`jsonl`](#jsonl)                     | SDS           | JSON Lines    | [Value list](yaml.md#value-list-data-stream) | SDS export
 [`qeexo_v2_csv`](#qeexo-v2-csv)       | SDS or Qeexo V2 CSV | Qeexo V2 CSV or SDS | [Value list](yaml.md#value-list-data-stream) | Bidirectional
 [`video`](#video)                     | SDS           | MP4 (H.264)   | [Image](yaml.md#image-data-stream) | SDS export
 
@@ -546,7 +547,7 @@ depends on `sample-frequency` in the metadata:
 The second form preserves the fact that all results were produced by the same
 operation instead of assigning a different timeslot to every record.
 
-For data block with size=0, the CSV output preserves the block timeslot and outputs empty value columns.
+For zero-size data blocks, the CSV output preserves the block timeslot and outputs empty value columns.
 
 Timeslots are represented in floating-point format, in seconds. Using the `--normalize` parameter causes
 all timeslots in the input file to be offset so that the first timeslot starts at `0`.
@@ -581,35 +582,153 @@ optional:
   --stop-timeslot <timeslot>     Stopping input data timeslot, in seconds (default: None)
 ```
 
-!!! Note
+!!! Notes
     - If `tick-frequency` is not specified in the metadata file, a default value of 1000 Hz is used.
+    - The conversion accepts one SDS file and one YAML metadata file.
 
 **Example of metadata yml file for gyroscope:**
 
 ```yml
 sds:
-  name: Gyroscope
-  description: Gyroscope with 1667Hz sample rate
-  sample-frequency: 1667
+  name: gyroscope
+  description: 3-axis MEMS gyroscope
+  sample-frequency: 200
   content:
-    - value: x
-      type: int16_t
-      scale: 0.07
+    - value: wx
+      type: float
       unit: dps
-    - value: y
-      type: int16_t
-      scale: 0.07
+    - value: wy
+      type: float
       unit: dps
-    - value: z
-      type: int16_t
-      scale: 0.07
+    - value: wz
+      type: float
       unit: dps
 ```
 
 **Example:**
 
 ```bash
-python sds-convert.py csv -i Gyroscope.0.sds -o Gyroscope.csv -y Gyroscope.sds.yml --normalize --start-timeslot 0.2 --stop-timeslot 0.3
+python sds-convert.py csv -i gyroscope.0.sds -o gyroscope.csv -y gyroscope.sds.yml --normalize --start-timeslot 0.2 --stop-timeslot 0.25
+```
+
+**Example of CSV output:**
+
+```csv
+timeslot,wx,wy,wz
+0.2,146.94631958007812,167.35977172851562,2.0452799797058105
+0.205,150.1050567626953,166.7278289794922,7.469879150390625
+0.21,153.2267608642578,166.0811004638672,4.335825443267822
+0.215,156.3106689453125,165.4196014404297,9.458643913269043
+0.22,159.3560028076172,164.743408203125,9.208580017089844
+0.225,162.3620147705078,164.05259704589844,8.42113208770752
+0.23,165.32797241210938,163.34719848632812,10.561742782592773
+0.235,168.2531280517578,162.62728881835938,9.783352851867676
+0.24,171.13677978515625,161.8929443359375,8.430854797363281
+0.245,173.9781951904297,161.1442108154297,3.2291464805603027
+```
+
+#### JSONL
+
+The `jsonl` mode converts SDS file (`.sds`) containing value-list data into a machine-friendly, human-readable JSON Lines file (`.jsonl`).
+Each output line contains one JSON object with a `timeslot`, optional `header` and a `content` array.
+Value names from the metadata are used as JSON property names. Values with
+`dim-x` are represented as arrays, and values with `dim-y` are represented as
+arrays of rows. Metadata scale and offset are applied to the decoded values.
+
+One SDS data block can contain multiple content records. Their interpretation
+depends on `sample-frequency` in the metadata:
+
+- When `sample-frequency` is present, the records are temporal samples. The
+  converter writes one JSON object (line) per sample and derives its time within the data
+  block from the sample rate.
+- When `sample-frequency` is omitted, the records are a result collection, such
+  as the objects produced by one inference. The converter writes one JSON
+  object (line) per data block, with all content in the `content` array sharing the
+  block timeslot. If the metadata defines a data block header, it is included
+  as a `header` array.
+
+For a result collection with no content records, the `content` array is empty.
+For zero-size temporal data blocks without a header, the converter generates
+empty samples with empty strings as values, using the sample rate and the
+interval between blocks.
+
+Timeslots are represented in floating-point format, in seconds. Using the `--normalize` parameter causes
+all timeslots in the input file to be offset so that the first timeslot starts at `0`.
+
+Users may specify a time range selection of the input data to be processed using the following parameters:
+
+- `--start-timeslot <timeslot>`: Starting input data timeslot in floating-point format, in seconds (inclusive).
+- `--stop-timeslot <timeslot>` : Stopping input data timeslot in floating-point format, in seconds (exclusive).
+
+When `--normalize` is used, the time range is applied to the normalized timeslots.
+
+```txt
+usage: sds-convert.py jsonl [-h]
+                            -i <input_file>
+                            -o <output_file>
+                            -y <yaml_file>
+                            [--normalize]
+                            [--start-timeslot <timeslot>]
+                            [--stop-timeslot <timeslot>]
+
+Convert SDS file to JSONL file with timeslots and data columns
+
+options:
+  -h, --help                     Show this help message and exit
+
+required:
+  -i <input_file>                Input file
+  -o <output_file>               Output file
+  -y <yaml_file>                 YAML metadata file
+
+optional:
+  --normalize                    Normalize timeslots so they start with 0
+  --start-timeslot <timeslot>    Starting input data timeslot, in seconds (default: None)
+  --stop-timeslot <timeslot>     Stopping input data timeslot, in seconds (default: None)
+```
+
+!!! Notes
+    - If `tick-frequency` is not specified in the metadata file, a default value of 1000 Hz is used.
+    - The conversion accepts one SDS file and one YAML metadata file.
+
+**Example of metadata yml file for gyroscope:**
+
+```yml
+sds:
+  name: gyroscope
+  description: 3-axis MEMS gyroscope
+  sample-frequency: 200
+  content:
+    - value: wx
+      type: float
+      unit: dps
+    - value: wy
+      type: float
+      unit: dps
+    - value: wz
+      type: float
+      unit: dps
+```
+
+**Example:**
+
+```bash
+python sds-convert.py jsonl -i gyroscope.0.sds -o gyroscope.jsonl -y gyroscope.sds.yml --normalize --start-timeslot 0.2 --stop-timeslot 0.25
+```
+
+**Example of JSONL output:**
+
+```jsonl
+{"timeslot": 0.2, "content": [{"wx": 146.94631958007812, "wy": 167.35977172851562, "wz": 2.0452799797058105}]}
+{"timeslot": 0.205, "content": [{"wx": 150.1050567626953, "wy": 166.7278289794922, "wz": 7.469879150390625}]}
+{"timeslot": 0.21, "content": [{"wx": 153.2267608642578, "wy": 166.0811004638672, "wz": 4.335825443267822}]}
+{"timeslot": 0.215, "content": [{"wx": 156.3106689453125, "wy": 165.4196014404297, "wz": 9.458643913269043}]}
+{"timeslot": 0.22, "content": [{"wx": 159.3560028076172, "wy": 164.743408203125, "wz": 9.208580017089844}]}
+{"timeslot": 0.225, "content": [{"wx": 162.3620147705078, "wy": 164.05259704589844, "wz": 8.42113208770752}]}
+{"timeslot": 0.23, "content": [{"wx": 165.32797241210938, "wy": 163.34719848632812, "wz": 10.561742782592773}]}
+{"timeslot": 0.235, "content": [{"wx": 168.2531280517578, "wy": 162.62728881835938, "wz": 9.783352851867676}]}
+{"timeslot": 0.24, "content": [{"wx": 171.13677978515625, "wy": 161.8929443359375, "wz": 8.430854797363281}]}
+{"timeslot": 0.245, "content": [{"wx": 173.9781951904297, "wy": 161.1442108154297, "wz": 3.2291464805603027}]}
 ```
 
 #### Qeexo V2 CSV
@@ -674,7 +793,7 @@ optional:
 sds:
   name: Accelerometer
   description: Accelerometer with 1667Hz sample rate
-  frequency: 1667
+  sample-frequency: 1667
   content:
     - value: x
       type: int16_t
