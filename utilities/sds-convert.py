@@ -212,7 +212,7 @@ def createCSV(filename):
     global csv_file, writer
 
     try:
-        csv_file = open(f"{filename}.csv", "w", newline='')
+        csv_file = open(f"{filename}.csv", "w", encoding="utf-8", newline="")
         writer = csv.writer(csv_file)
     except Exception as e:
         sys.exit(f"Error in createCSV(): {e}")
@@ -222,7 +222,7 @@ def createJSONL(filename):
     global jsonl_file
 
     try:
-        jsonl_file = open(f"{filename}.jsonl", "w", encoding="utf-8")
+        jsonl_file = open(f"{filename}.jsonl", "w", encoding="utf-8", newline="")
     except Exception as e:
         sys.exit(f"Error in createJSONL(): {e}")
 
