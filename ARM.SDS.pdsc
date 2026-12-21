@@ -15,7 +15,8 @@
   <releases>
     <release version="3.3.0-dev">
       Active development ...
-      SDS-Convert v3.2.1:
+      SDS-Convert v3.2.2:
+      - Added support for conversion to JSON Lines (JSONL) format
       - Added support for data block header
       - Fixed array handling
     </release>
