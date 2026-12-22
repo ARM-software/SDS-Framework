@@ -250,7 +250,7 @@ def decodeDataBlock(meta_data, raw_data, apply_scale_offset):
     content_types = [getDataType(channel["type"]) * channel.get("dim-x", 1) * channel.get("dim-y", 1) for channel in meta_data.get("content", [])]
     content_format = "=" + "".join(content_types)
     content_size = calcsize(content_format)
-    content_count = (len(raw_data) - header_size) // content_size if content_size > 0 else 0
+    content_count = (len(raw_data) - header_size + content_size - 1) // content_size if content_size > 0 else 0
 
     if content_size == 0:
         raise ValueError(f"Metadata content must not be empty")
@@ -261,7 +261,6 @@ def decodeDataBlock(meta_data, raw_data, apply_scale_offset):
 
     if (len(raw_data) - header_size) % content_size != 0:
         print(f"Invalid data block size ({len(raw_data)} bytes). Expected a {header_size}-byte header followed by zero or more {content_size}-byte groups.")
-        return header_data, content_data
 
     # Decode header data according to metadata file
     if header_size != 0:
@@ -277,10 +276,21 @@ def decodeDataBlock(meta_data, raw_data, apply_scale_offset):
     # Decode content data according to metadata file, and apply scale and offset to values if specified
     for content_idx in range(content_count):
         content_offset = header_size + (content_idx * content_size)
-        content = unpack(content_format, raw_data[content_offset:content_offset + content_size])
+        group = raw_data[content_offset:content_offset + content_size]
+        if len(group) == content_size:
+            content = unpack(content_format, group)
+        else:
+            content = []
+            field_offset = 0
+            for channel in content_metadata:
+                field_format = "=" + getDataType(channel["type"])
+                field_size = calcsize(field_format)
+                content.append(unpack(field_format, group[field_offset:field_offset + field_size])[0]
+                               if field_offset + field_size <= len(group) else None)
+                field_offset += field_size
 
         for content_item_idx, value in enumerate(content):
-            if apply_scale_offset == True:
+            if apply_scale_offset == True and value is not None:
                 content_item = content_metadata[content_item_idx]
                 value_scale = content_item.get("scale", 1)
                 value_offset = content_item.get("offset", 0)
@@ -316,9 +326,9 @@ def write_SDS_to_CSV(args, data, meta_data, sample_frequency, tick_frequency):
     content_size = calcsize("=" + "".join(getDataType(channel["type"]) * channel.get("dim-x", 1) * channel.get("dim-y", 1) for channel in meta_data.get("content", [])))
     if sample_frequency is None and data["data_size"]:
         max_data_size = max(data["data_size"])
-        if max_data_size < (header_size + content_size):
-            raise ValueError(f"Maximum data block size ({max_data_size}) is smaller then the header size ({header_size}) + content size ({content_size})")
-        max_content_cnt = (max_data_size - header_size) // content_size
+        if max_data_size < header_size:
+            raise ValueError(f"Maximum data block size ({max_data_size}) is smaller than the header size ({header_size})")
+        max_content_cnt = (max_data_size - header_size + content_size - 1) // content_size
     for i in range(max_content_cnt):
         for value in meta_data.get("content", []):
             value_name = f'{value["value"]}_{i}' if max_content_cnt > 1 else value["value"]
